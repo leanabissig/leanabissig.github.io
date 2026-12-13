@@ -56,7 +56,7 @@ export const en: Texts = {
   goalEyebrow: "Looking ahead · 2027",
   goalHeading: "The goal: Kona.",
   goalText:
-    "I want to qualify for the Ironman World Championship in Kona, and I dream of finishing in the top 5 there one day. The history of this race and the challenge of long-distance triathlon motivate me to keep working on myself.",
+    "By finishing second at Ironman Western Australia, I qualified for the 2027 Ironman World Championship in Kona. I dream of finishing in the top 5 there one day. The history of this race and the challenge of long-distance triathlon motivate me to keep working on myself.",
   supportEyebrow: "The people beside me",
   supportHeading: "My own path.\nA shared journey.",
   supportIntro:
@@ -68,7 +68,7 @@ export const en: Texts = {
   writeMe: "Get in touch",
   pressBioLabel: "Short bio for media",
   pressBio:
-    "Leana Bissig is a Swiss professional triathlete from Winterthur. While racing as a pro, she studied full-time at ETH Zurich for five years, earning a bachelor’s and a master’s degree in Health Sciences and Technology; today she works 50% as a business analyst alongside her sport. Her path led from short-course racing to the World Triathlon Championship Series and, via the T100 World Tour, to long-distance racing. In 2026 she finished fourth at Ironman Switzerland, her first Ironman, and took third place at Ironman 70.3 Cascais, where she qualified for the 2027 Ironman 70.3 World Championship in Chattanooga, USA. Her next big goal is to qualify for the Ironman World Championship in Kona, and she dreams of finishing in the top 5 there one day.",
+    "Leana Bissig is a Swiss professional triathlete from Winterthur. While racing as a pro, she studied full-time at ETH Zurich for five years, earning a bachelor’s and a master’s degree in Health Sciences and Technology; today she works 50% as a business analyst alongside her sport. Her path led from short-course racing to the World Triathlon Championship Series and, via the T100 World Tour, to long-distance racing. In 2026 she finished fourth at Ironman Switzerland, her first Ironman, and took third place at Ironman 70.3 Cascais, where she qualified for the 2027 Ironman 70.3 World Championship in Chattanooga, USA. In December 2026 she finished second at Ironman Western Australia and qualified for the 2027 Ironman World Championship in Kona, where she dreams of finishing in the top 5 one day.",
   copyBio: "Copy text",
   copiedBio: "Copied",
   mailSubjectContact: "Contact · leanabissig.ch",

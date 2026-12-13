@@ -18,6 +18,18 @@ const long = { de: "Langdistanz", en: "Long distance" };
 
 export const results: Result[] = [
   {
+    rank: 2,
+    race: "Ironman Western Australia",
+    tag: { de: "Kona-Qualifikation", en: "Kona qualification" },
+    details: [long, "Asia-Pacific Championship"],
+    dates: ["2026-12-06"],
+    logo: {
+      src: "/assets/onepager/races/ironman-western-australia.png",
+      label: "IRONMAN Western Australia Asia-Pacific Championship",
+      kind: "ironman",
+    },
+  },
+  {
     rank: 3,
     race: "Ironman 70.3 Cascais",
     details: [middle, { de: "zweimal auf dem Podest", en: "on the podium twice" }],

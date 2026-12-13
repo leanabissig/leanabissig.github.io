@@ -636,6 +636,18 @@ h3 {
   -webkit-mask-image: url("/assets/onepager/images/patch-t100-qatar-2025-back.webp");
   mask-image: url("/assets/onepager/images/patch-t100-qatar-2025-back.webp");
 }
+/* Four in a row need about 800px beside the heading; below that the row moves
+   under it and the coins scale with the screen. */
+@media (max-width: 900px) {
+  .coins {
+    --coin-size: clamp(88px, 17vw, 132px);
+    display: block;
+  }
+  .coin-row {
+    gap: clamp(16px, 3vw, 28px);
+    margin-top: 16px;
+  }
+}
 .goal {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
@@ -1559,15 +1571,14 @@ footer a {
     margin-top: 9px;
   }
   .coins {
-    --coin-size: clamp(72px, 22vw, 104px);
-    display: block;
+    --coin-size: clamp(96px, 29vw, 120px);
   }
-  /* Three equal columns so captions wrap instead of pushing past 320px. */
+  /* Two by two on phones: four in a row would leave 60px each at 320px, too
+     narrow for «Chattanooga 2027». Still in date order, row by row. */
   .coin-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
   }
   .coin {
     --coin-depth: 8px;

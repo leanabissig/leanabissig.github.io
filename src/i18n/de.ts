@@ -54,7 +54,7 @@ export const de = {
   goalEyebrow: "Der Blick nach vorne · 2027",
   goalHeading: "Das Ziel: Kona.",
   goalText:
-    "Ich möchte mich für die Ironman-Weltmeisterschaft in Kona qualifizieren und träume davon, dort einmal in die Top 5 zu kommen. Die Geschichte dieses Rennens und die Herausforderung der Langdistanz motivieren mich, weiter an mir zu arbeiten.",
+    "Mit dem 2. Rang am Ironman Western Australia habe ich mich für die Ironman-Weltmeisterschaft 2027 in Kona qualifiziert. Ich träume davon, dort einmal in die Top 5 zu kommen. Die Geschichte dieses Rennens und die Herausforderung der Langdistanz motivieren mich, weiter an mir zu arbeiten.",
   supportEyebrow: "Mein Umfeld",
   supportHeading: "Ein eigener Weg.\nEin starkes Miteinander.",
   supportIntro:
@@ -66,7 +66,7 @@ export const de = {
   writeMe: "Schreib mir",
   pressBioLabel: "Kurzporträt für Medien",
   pressBio:
-    "Leana Bissig ist Schweizer Profi-Triathletin aus Winterthur. Parallel zur Profikarriere studierte sie fünf Jahre Vollzeit an der ETH Zürich, Bachelor und Master in Health Sciences and Technology; heute arbeitet sie neben dem Sport zu 50 Prozent als Business Analyst. Ihr Weg führte sie von der Kurzdistanz bis in die World Triathlon Championship Series und über die T100 World Tour zur Langdistanz. 2026 wurde sie bei ihrem ersten Ironman Vierte am Ironman Switzerland und stand am Ironman 70.3 Cascais als Dritte auf dem Podest; dort qualifizierte sie sich für die Ironman-70.3-WM 2027 in Chattanooga (USA). Ihr nächstes grosses Ziel ist die Qualifikation für die Ironman-WM in Kona; sie träumt davon, dort einmal in die Top 5 zu kommen.",
+    "Leana Bissig ist Schweizer Profi-Triathletin aus Winterthur. Parallel zur Profikarriere studierte sie fünf Jahre Vollzeit an der ETH Zürich, Bachelor und Master in Health Sciences and Technology; heute arbeitet sie neben dem Sport zu 50 Prozent als Business Analyst. Ihr Weg führte sie von der Kurzdistanz bis in die World Triathlon Championship Series und über die T100 World Tour zur Langdistanz. 2026 wurde sie bei ihrem ersten Ironman Vierte am Ironman Switzerland und stand am Ironman 70.3 Cascais als Dritte auf dem Podest; dort qualifizierte sie sich für die Ironman-70.3-WM 2027 in Chattanooga (USA). Im Dezember 2026 wurde sie Zweite am Ironman Western Australia und qualifizierte sich damit für die Ironman-WM 2027 in Kona; sie träumt davon, dort einmal in die Top 5 zu kommen.",
   copyBio: "Text kopieren",
   copiedBio: "Kopiert",
   // Subjects mark emails sent from the website so enquiries can be counted.

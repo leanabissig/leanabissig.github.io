@@ -168,7 +168,7 @@ img {
 }
 .results th,
 .results td {
-  padding: 1.4mm 0;
+  padding: 0.9mm 0;
   font-size: 9.2pt;
   border-bottom: 0.25mm solid var(--line);
   text-align: left;
@@ -197,10 +197,18 @@ img {
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* A label takes its own tight line under the race, so eight results fit the page. */
+.results .tag {
+  display: block;
+  width: fit-content;
+  margin-top: 0.4mm;
+  line-height: 1.3;
+}
+/* Two by two: four 22mm coins side by side are wider than the 66mm column. */
 .coin-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 3mm;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3mm 3mm;
 }
 .coin-row figure {
   display: grid;
@@ -213,7 +221,7 @@ img {
 }
 .coin-row img {
   width: auto;
-  height: 22mm;
+  height: 20mm;
 }
 .logos {
   margin-top: auto;

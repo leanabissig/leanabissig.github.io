@@ -50,13 +50,21 @@ export const profile = {
       en: "4th place, Ironman Switzerland 2026, her first Ironman",
     },
     {
+      de: "2. Rang Ironman Western Australia 2026 (Asia-Pacific Championship)",
+      en: "2nd place, Ironman Western Australia 2026 (Asia-Pacific Championship)",
+    },
+    {
+      de: "Qualifiziert für die Ironman-WM 2027 in Kona (Hawaii)",
+      en: "Qualified for the 2027 Ironman World Championship in Kona, Hawaii",
+    },
+    {
       de: "Qualifiziert für die Ironman-70.3-WM 2027 in Chattanooga (USA)",
       en: "Qualified for the 2027 Ironman 70.3 World Championship in Chattanooga, USA",
     },
   ] as Localized[],
   // Opening summary of llms.txt (English).
   intro:
-    "Swiss professional triathlete from Winterthur, racing middle and long distance (Ironman 70.3 and Ironman). She qualified for the 2027 Ironman 70.3 World Championship in Chattanooga, USA; her next big goal is to qualify for the Ironman World Championship in Kona, and she dreams of finishing in the top 5 there one day.",
+    "Swiss professional triathlete from Winterthur, racing middle and long distance (Ironman 70.3 and Ironman). She finished second at Ironman Western Australia in December 2026 and qualified for the 2027 Ironman World Championship in Kona, where she dreams of finishing in the top 5 one day; she has also qualified for the 2027 Ironman 70.3 World Championship in Chattanooga, USA.",
   // Profile in short sentences for llms.txt (English).
   facts: [
     "Swiss professional triathlete, middle and long distance; at home in Winterthur, Switzerland.",

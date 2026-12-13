@@ -55,6 +55,7 @@ test("language links open the other page on the same tab", async ({ page }) => {
   // Ranks past 20 keep a correct suffix in the showcase too: 23rd, not 23th.
   await expect(page.locator('.place[data-rank="23"]')).toHaveText("23rd place");
   await expect(page.locator(".result-tag")).toHaveText([
+    "Kona qualification",
     "World Championship",
     "Long-distance debut",
     "T100 World Tour",
@@ -89,7 +90,7 @@ test("language links open the other page on the same tab", async ({ page }) => {
   await expect(page.locator('.place[data-rank="23"]')).toHaveText("23. Rang");
   // Results show rank, race and distance only; finish times live on PTO.
   await expect(page.locator(".results")).not.toContainText(/\d:\d{2}:\d{2}/);
-  // Pro Series is plain context text, not a label, so the four labels stay rare.
+  // Pro Series is plain context text, not a label, so the labels stay rare.
   const zell = page.locator(".result", { hasText: "Zell am See" });
   await expect(zell.locator("p")).toHaveText("Mitteldistanz · Ironman Pro Series");
   await expect(zell.locator(".result-tag")).toHaveCount(0);
@@ -165,7 +166,7 @@ test("photos load, wrap in both directions and contact links have real destinati
   expect(errors).toEqual([]);
 });
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 520, 768, 1440]) {
   test(`all tabs fit at ${width}px with accessible controls`, async ({
     page,
   }) => {
@@ -217,7 +218,7 @@ test("all content and contact remain available without JavaScript", async ({
   );
   await expect(page.locator(".copy-bio")).toBeHidden();
   // Coins still show their front; the tap hint only appears when tapping works.
-  await expect(page.locator(".coin")).toHaveCount(3);
+  await expect(page.locator(".coin")).toHaveCount(4);
   await expect(page.locator(".coins-hint")).toBeHidden();
   // The English page is complete without JavaScript too.
   await page.goto("http://127.0.0.1:8017/en/");
@@ -304,7 +305,21 @@ test("qualification coins flip between front and back on tap and keyboard", asyn
     "T100Qatar 2025",
     "70.3Nice 2026",
     "70.3Chattanooga 2027",
+    "IronmanKona 2027",
   ]);
+  // The Kona coin shows its "Qualified for" face first and its date on the back.
+  const kona = page.getByRole("button", {
+    name: "Flip the Kona 2027 coin",
+    exact: true,
+  });
+  await expect(kona.locator(".coin-face:not(.coin-back) img")).toHaveAttribute(
+    "src",
+    /coin-kona-2027-front\.webp$/,
+  );
+  await expect(kona.locator(".coin-back img")).toHaveAttribute(
+    "src",
+    /coin-kona-2027-back\.webp$/,
+  );
   // The patch flips onto its velcro back like a coin, but has no metal edge.
   const patch = page.getByRole("button", {
     name: "Flip the T100 Qatar 2025 patch",
@@ -397,6 +412,12 @@ test("partnership deck: both PDFs are built, the pages fit, a draft stays unlink
       }),
     );
     expect(overflow).toEqual([]);
+    // Coins stay inside their column instead of running into the offer beside it.
+    expect(
+      await page
+        .locator(".championships .coin-row")
+        .evaluate((row) => row.scrollWidth <= row.clientWidth),
+    ).toBe(true);
     const draft = (await page.locator(".draft-stamp").count()) > 0;
     await page.goto(lang === "en" ? "/en/" : "/");
     await expect(page.locator(".deck-link")).toHaveCount(draft ? 0 : 1);
@@ -429,16 +450,17 @@ test("legacy section links redirect; blog and gallery are removed", async ({
 test("season dates check off only after the local race day and never invent results", async ({
   page,
 }) => {
-  await page.clock.install({ time: new Date("2026-10-28T12:00:00Z") });
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/?tab=highlights&lang=de");
-  await expect(page.locator(".season-race.is-past")).toHaveCount(7);
+  await expect(page.locator(".season-race.is-past")).toHaveCount(8);
   const seasonDates = () =>
     page
       .locator(".season-race")
       .evaluateAll((rows) => rows.map((row) => row.dataset.date));
   const pastOrder = [
-    "2026-12-06",
     "2027-08-28",
+    "2027-10-09",
+    "2026-12-06",
     "2026-10-17",
     "2026-09-12",
     "2026-08-30",
@@ -448,44 +470,52 @@ test("season dates check off only after the local race day and never invent resu
     "2026-04-19",
   ];
   expect(await seasonDates()).toEqual(pastOrder);
-  // Nice and Cascais carry recorded results, so they show the rank rather than a date status.
+  // Races with a recorded result show the rank rather than a date status.
+  const australia = page.locator('.season-race[data-date="2026-12-06"]');
+  await expect(australia).toHaveClass(/is-past/);
+  await expect(australia.locator(".race-state")).toHaveText("2. Rang");
   const nice = page.locator('.season-race[data-date="2026-09-12"]');
   await expect(nice).toHaveClass(/is-past/);
   await expect(nice.locator(".race-state")).toHaveText("23. Rang");
   const cascais = page.locator('.season-race[data-date="2026-10-17"]');
   await expect(cascais).toHaveClass(/is-past/);
   await expect(cascais.locator(".race-state")).toHaveText("3. Rang");
-  // Western Australia has no result yet: the date alone must never produce one.
-  const australia = page.locator('.season-race[data-date="2026-12-06"]');
-  await expect(australia).not.toHaveClass(/is-past/);
-  await expect(australia.locator(".race-state")).toHaveText("Geplant");
-  // The 2027 World Championship sits in the same list as the next upcoming race after 2026.
+  // Both 2027 World Championships are ahead, the nearer one first.
   const chattanooga = page.locator('.season-race[data-date="2027-08-28"]');
   await expect(chattanooga.locator(".race-name")).toHaveText(
     "Ironman 70.3 WM · Chattanooga",
   );
+  await expect(chattanooga).not.toHaveClass(/is-past/);
   await expect(chattanooga.locator(".race-state")).toHaveText("Geplant");
-  await page.clock.setSystemTime(new Date("2026-12-06T02:00:00Z"));
+  const kona = page.locator('.season-race[data-date="2027-10-09"]');
+  await expect(kona.locator(".race-name")).toHaveText("Ironman-WM · Kona");
+  await expect(kona.locator(".race-state")).toHaveText("Geplant");
+  // Chattanooga has no result yet: the date alone must never produce one.
+  await page.clock.setSystemTime(new Date("2027-08-28T12:00:00Z"));
   await page.reload();
-  await expect(australia).toHaveClass(/is-today/);
-  await expect(australia).not.toHaveClass(/is-past/);
-  await expect(australia.locator(".race-state")).toHaveText("Heute");
-  await page.clock.setSystemTime(new Date("2026-12-06T15:59:30Z"));
+  await expect(chattanooga).toHaveClass(/is-today/);
+  await expect(chattanooga).not.toHaveClass(/is-past/);
+  await expect(chattanooga.locator(".race-state")).toHaveText("Heute");
+  await page.clock.setSystemTime(new Date("2027-08-29T03:59:30Z"));
   await page.reload();
-  await expect(australia).not.toHaveClass(/is-past/);
+  await expect(chattanooga).not.toHaveClass(/is-past/);
   await page.clock.runFor(61000);
-  await expect(australia).toHaveClass(/is-past/);
-  await expect(australia.locator(".race-state")).toHaveText("Vergangen");
-  // Once Western Australia is done, Chattanooga leads as the next race.
+  await expect(chattanooga).toHaveClass(/is-past/);
+  await expect(chattanooga.locator(".race-state")).toHaveText("Vergangen");
+  // Once Chattanooga is done, Kona leads as the next race.
   expect(await seasonDates()).toEqual([
+    "2027-10-09",
     "2027-08-28",
-    "2026-12-06",
     ...pastOrder.slice(2),
   ]);
   await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(page).toHaveURL(/\/en\//);
-  await expect(australia.locator(".race-state")).toHaveText("Past date");
-  await expect(chattanooga.locator(".race-state")).toHaveText("Planned");
+  await expect(chattanooga.locator(".race-state")).toHaveText("Past date");
+  await expect(kona.locator(".race-name")).toHaveText(
+    "Ironman World Championship · Kona",
+  );
+  await expect(kona.locator(".race-state")).toHaveText("Planned");
+  await expect(australia.locator(".race-state")).toHaveText("2nd place");
   await expect(
     page.locator('.season-race[data-date="2026-08-30"] .race-state'),
   ).toHaveText("5th place");

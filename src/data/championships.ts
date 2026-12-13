@@ -51,4 +51,16 @@ export const championships: Championship[] = [
     summary:
       "2027 Ironman 70.3 World Championship, Chattanooga, USA (women's race on 2027-08-28): qualified at Ironman 70.3 Cascais 2026.",
   },
+  {
+    kind: "coin",
+    metal: "brass",
+    label: { de: "Coin Kona 2027 drehen", en: "Flip the Kona 2027 coin" },
+    caption: ["Ironman", "Kona 2027"],
+    front: image("coin-kona-2027-front"),
+    back: image("coin-kona-2027-back"),
+    width: 400,
+    height: 400,
+    summary:
+      "2027 Ironman World Championship, Kailua-Kona, Hawaii (2027-10-09): qualified with 2nd place at Ironman Western Australia 2026.",
+  },
 ];

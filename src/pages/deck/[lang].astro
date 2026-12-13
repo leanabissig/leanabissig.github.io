@@ -26,7 +26,6 @@ const now = new Date();
 const upcoming = seasonRaces
   .filter((race) => raceStatus(race.date, race.timeZone, now) !== "past")
   .sort((a, b) => a.date.localeCompare(b.date));
-const kona = t.goalEyebrow.match(/\d{4}/)?.[0];
 // The team and its partners first, then personal partners, then memberships.
 const logoOrder = ["team", "sponsor", "membership"];
 const logos = [
@@ -147,17 +146,13 @@ const instagramHandle = new URL(profile.instagram).pathname.replaceAll("/", "");
               <ol class="roadmap">
                 {
                   upcoming.map((race) => (
-                    <li>
+                    <li class:list={{ goal: race.goal }}>
                       <time datetime={race.date}>{displayDate(race.date)}</time>
                       <strong>{l(race.race)}</strong>
                       {partnership.roadmap[race.date] && <span>{l(partnership.roadmap[race.date]!)}</span>}
                     </li>
                   ))
                 }
-                <li class="goal">
-                  <time>{kona}</time>
-                  <strong>{t.goalHeading}</strong>
-                </li>
               </ol>
             </section>
             <section class="championships">

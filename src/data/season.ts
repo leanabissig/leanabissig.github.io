@@ -10,15 +10,19 @@ export interface SeasonRace {
   race: Localized;
   url: string;
   result?: number;
+  /** The season's main goal; the deck's roadmap sets it apart. */
+  goal?: true;
 }
 
 export const seasonRaces: SeasonRace[] = [
   {
-    date: "2026-12-06",
-    timeZone: "Australia/Perth",
-    race: "Ironman Western Australia",
-    url: "https://www.ironman.com/races/im-western-australia/schedule",
+    date: "2027-10-09",
+    timeZone: "Pacific/Honolulu",
+    race: { de: "Ironman-WM · Kona", en: "Ironman World Championship · Kona" },
+    url: "https://www.ironman.com/races/im-world-championship-kona",
+    goal: true,
   },
+  { date: "2026-12-06", timeZone: "Australia/Perth", race: "Ironman Western Australia", url: profile.pto, result: 2 },
   {
     date: "2027-08-28",
     timeZone: "America/New_York",

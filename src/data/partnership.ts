@@ -28,13 +28,13 @@ export const partnership = {
   } satisfies Record<string, Localized>,
   // Context for the races ahead, keyed by date (the races come from season.ts).
   roadmap: {
-    "2026-12-06": {
-      de: "Zweite Langdistanz nach dem 4. Rang beim Debüt am Ironman Switzerland.",
-      en: "Second long-distance race after finishing fourth on debut at Ironman Switzerland.",
-    },
     "2027-08-28": {
       de: "Zweite 70.3-WM nach Nizza 2026, qualifiziert in Cascais.",
       en: "Second 70.3 World Championship after Nice 2026, qualified in Cascais.",
+    },
+    "2027-10-09": {
+      de: "Erste Ironman-WM, qualifiziert als Zweite am Ironman Western Australia.",
+      en: "First Ironman World Championship, qualified as runner-up at Ironman Western Australia.",
     },
   } as Record<string, Localized>,
   values: [

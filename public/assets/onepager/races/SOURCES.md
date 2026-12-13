@@ -1,9 +1,10 @@
 # Highlight-Logos
 
-Offizielle Quellen; Zell am See und die 70.3-WM abgerufen am 04.10.2026, die übrigen am 07.09.2026. Lokal gespeichert; Darstellung per CSS in Graustufen. Die beiden IRONMAN-Dateien vom 04.10.2026 sind offizielle Positiv-Logos, unverändert bis auf eine proportionale Verkleinerung auf 300px Breite. Weisse T100- und Apfelland-Wortmarken erscheinen für den hellen Seitenhintergrund dunkel.
+Offizielle Quellen; Western Australia abgerufen am 06.12.2026, Zell am See und die 70.3-WM am 04.10.2026, die übrigen am 07.09.2026. Lokal gespeichert; Darstellung per CSS in Graustufen. Die beiden IRONMAN-Dateien vom 04.10.2026 sind offizielle Positiv-Logos, unverändert bis auf eine proportionale Verkleinerung auf 300px Breite. Weisse T100- und Apfelland-Wortmarken erscheinen für den hellen Seitenhintergrund dunkel.
 
 | Datei | Zuordnung / offizielle Seite | Originaldatei |
 | --- | --- | --- |
+| ironman-western-australia.png | [IRONMAN Western Australia Asia-Pacific Championship](https://www.ironman.com/races/im-western-australia) | [PNG](https://www.ironman.com/sites/default/files/styles/logo/public/2024-10/logo_im_western_australia_2025.png?itok=PMWvNO-U) |
 | ironman-703-world-championship-nice.png | [IRONMAN 70.3 World Championship](https://www.ironman.com/im703-world-championship) | [PNG](https://www.ironman.com/sites/default/files/2026-03/IM26_703WC_Nice_Logo_PFH_260126_pos_0.png) |
 | ironman-703-zell-am-see.png | [IRONMAN 70.3 Zell am See-Kaprun](https://www.ironman.com/races/im703-zell-am-see) | [PNG](https://www.ironman.com/sites/default/files/2024-09/IM22_70.3_Zell_Am_See_Logo_Pos_large_0.png) |
 | trumer.svg | [Trumer Triathlon](https://www.trumer-triathlon.at/de/) | [SVG](https://www.trumer-triathlon.at/images/logo/TrumerTriathlon_pure_2022_RGB.svg) |
