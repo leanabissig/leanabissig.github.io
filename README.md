@@ -77,6 +77,7 @@ Fotos in `public/assets/rewind/2026/` (Webkopien 640 und 1200 px, Titelbild und 
 | --- | --- | --- |
 | `hero-finish` (Titelbild), `busselton` | 12.12. und 07.12.2026 | @ironmanwesternaustralia / @ironmantri |
 | `busselton-line` (Ironman-Kapitel), `card-line` (Kartenvorderseite), `finish-crowd` (Dank) | nicht gepostet; von Leana am 13.12.2026 geliefert, Originale in `inbox/rewind-2026/` | Korupt Vision (laut Bilddaten) |
+| `valencia` | nicht gepostet; von Leana am 13.12.2026 geliefert | Ironman (Angabe von Leana; die Bilddaten nennen «Ironman 70.3 Valencia 2026», keinen Fotografen) |
 | `elsinore` | nicht gepostet; von Leana am 13.12.2026 geliefert | Nigel Roddis / Getty Images for IRONMAN (laut Bilddaten) |
 | `thun` | 07.07.2026 | @gericallman |
 | `trumer` | 26.07.2026 | @trumertriathlon |
@@ -85,7 +86,7 @@ Fotos in `public/assets/rewind/2026/` (Webkopien 640 und 1200 px, Titelbild und 
 | `nice-2021` | 11.09.2026 | eigenes Foto von 2021 |
 | `cascais` | 15.11.2026 | @ironmanportugal |
 
-Ob die Rennfotos über Instagram hinaus auf der Website und der Karte verwendet werden dürfen, ist von Leana mit den Fotografinnen und Fotografen bzw. Veranstaltern zu klären. Das gilt besonders für die beiden Getty-Bilder (Helsingør, Zell am See). Valencia hat kein Foto.
+Ob die Rennfotos über Instagram hinaus auf der Website und der Karte verwendet werden dürfen, ist von Leana mit den Fotografinnen und Fotografen bzw. Veranstaltern zu klären. Das gilt besonders für die beiden Getty-Bilder (Helsingør, Zell am See). Seit dem 13.12.2026 hat jedes der acht Rennen ein Foto.
 
 ### Dankeskarte (PDF)
 

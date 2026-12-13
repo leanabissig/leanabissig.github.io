@@ -88,6 +88,17 @@ export const races: RewindRace[] = [
       de: "Saisonstart, direkt aus dem Trainingslager auf Lanzarote. Rang 10 zum Auftakt.",
       en: "Season opener, straight from the training camp in Lanzarote. Tenth to get things going.",
     },
+    photo: {
+      file: "valencia",
+      width: 1200,
+      height: 800,
+      alt: {
+        de: "Leana in Zeitfahrposition auf der Radstrecke von Valencia, im Hintergrund eine Palme und die Stadt",
+        en: "Leana in the aero position on the bike course in Valencia, a palm tree and the city behind her",
+      },
+      credit: "Ironman",
+      focus: "42% 40%",
+    },
   },
   {
     id: "elsinore",
