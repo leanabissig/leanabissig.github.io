@@ -1,0 +1,208 @@
+---
+// Thank-you card for partners and supporters: A5 landscape, front and back,
+// printed to PDF after the build (scripts/deck-pdf.mjs). All figures come from
+// src/data/rewind.ts; only the words of thanks are written here.
+import "../../../../styles/rewind-card.css";
+import map from "../../../../data/rewind-map.json";
+import { profile } from "../../../../data/profile";
+import { cardPhoto, nextStops, races, rewind, totals, training } from "../../../../data/rewind";
+import { languages, local, type Lang } from "../../../../i18n";
+import { rewindTexts } from "../../../../i18n/rewind";
+import { displayDate } from "../../../../scripts/dates";
+import { fitView, project } from "../../../../scripts/geo";
+import { clock, grouped } from "../../../../scripts/racetime";
+
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = rewindTexts[lang];
+const n = (value: number) => grouped(value, lang);
+const copy = {
+  de: {
+    title: "Danke · Saison 2026 · Leana Bissig",
+    thanks: "Danke.",
+    season: "Saison 2026",
+    heading: "Danke, dass du 2026 dabei warst.",
+    message:
+      "Acht Rennen in sieben Ländern, mein erster und zweiter Ironman und am Ende das Ticket für die WM in Kona: Diese Saison habe ich nicht allein geschafft. Deine Unterstützung steckt in jedem dieser Kilometer. Ich freue mich darauf, 2027 mit dir weiterzugehen.",
+    map: `Sieben Rennen in Europa, das achte in Busselton, Australien: ${n(totals.airFarthest)} km Luftlinie ab Winterthur.`,
+    racing: "Rennzeit",
+    training: "Stunden Training",
+    riding: "km auf dem Rad",
+    scan: "Die ganze Saison zum Durchspielen",
+    personal: "Danke, {name}.",
+    part: "Dein Beitrag 2026",
+    partPlural: "Euer Beitrag 2026",
+    messagePlural:
+      "Acht Rennen in sieben Ländern, mein erster und zweiter Ironman und am Ende das Ticket für die WM in Kona: Diese Saison habe ich nicht allein geschafft. Eure Unterstützung steckt in jedem dieser Kilometer. Ich freue mich darauf, 2027 mit euch weiterzugehen.",
+  },
+  en: {
+    title: "Thank you · Season 2026 · Leana Bissig",
+    thanks: "Thank you.",
+    season: "Season 2026",
+    heading: "Thank you for being part of 2026.",
+    message:
+      "Eight races in seven countries, my first and second Ironman and, at the end, a ticket to the World Championship in Kona: I didn’t do this season on my own. Your support is in every one of those kilometres. I’m looking forward to carrying on together in 2027.",
+    map: `Seven races in Europe, the eighth in Busselton, Australia: ${n(totals.airFarthest)} km from Winterthur as the crow flies.`,
+    racing: "of racing",
+    training: "hours of training",
+    riding: "km on the bike",
+    scan: "The whole season to play through",
+    personal: "Thank you, {name}.",
+    part: "Your part in 2026",
+    partPlural: "Your part in 2026",
+    messagePlural:
+      "Eight races in seven countries, my first and second Ironman and, at the end, a ticket to the World Championship in Kona: I didn’t do this season on my own. Your support is in every one of those kilometres. I’m looking forward to carrying on together in 2027.",
+  },
+}[lang];
+const figures = [
+  { value: String(totals.races), label: t.tileRaces },
+  { value: String(totals.countries), label: t.tileCountries },
+  { value: String(totals.podiums), label: t.tilePodiums },
+  { value: clock(totals.seconds.finish), label: copy.racing },
+  { value: n(Math.round(training.hours)), label: copy.training },
+  { value: n(training.sports.find((sport) => sport.id === "bike")!.km), label: copy.riding },
+];
+const home = project(rewind.home);
+const pins = races.slice(0, -1).map((race) => project(race));
+const view = fitView([home, ...pins], 86 / 46, 0.14);
+const [dx0, dy0, dx1, dy1] = map.detail;
+const site = new URL(profile.site).host;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{copy.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/onepager/favicon.svg" />
+  </head>
+  <body>
+    <section class="card-page card-front">
+      <img src={`/rewind/2026/img/${cardPhoto.file}.jpg`} alt={local(cardPhoto.alt, lang)} />
+      <div class="card-shade"></div>
+      <div class="card-front-text">
+        <h1>{copy.thanks}</h1>
+        <p class="card-name">{profile.name} · {copy.season}</p>
+      </div>
+      {rewind.credits && <p class="card-credit">{t.photo}: {cardPhoto.credit}</p>}
+      {rewind.cardDraft && <p class="card-stamp">{t.draftStamp}</p>}
+    </section>
+
+    <section class="card-page card-back">
+      <div class="card-left">
+        <svg class="card-map" viewBox={view.map((value) => value.toFixed(2)).join(" ")} role="img" aria-label={t.mapLabel}>
+          <defs>
+            <clipPath id="card-outside">
+              <path clip-rule="evenodd" d={`M0 0H${map.width}V${map.height}H0ZM${dx0} ${dy0}H${dx1}V${dy1}H${dx0}Z`}
+              ></path>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#card-outside)">
+            <path class="land" d={map.world.land}></path>
+            <path class="border" d={map.world.borders}></path>
+          </g>
+          <path class="land" d={map.europe.land}></path>
+          <path class="border" d={map.europe.borders}></path>
+          {Object.values(map.countries).map((d) => <path class="visited" d={d} />)}
+          {pins.map(([x, y]) => <circle class="pin" cx={x.toFixed(2)} cy={y.toFixed(2)} r="1.25" />)}
+          <circle class="home" cx={home[0].toFixed(2)} cy={home[1].toFixed(2)} r="1.05"></circle>
+        </svg>
+        <p class="card-caption">{copy.map}</p>
+        <h2 data-heading data-personal={copy.personal}>{copy.heading}</h2>
+        <p class="card-message" data-message data-plural={copy.messagePlural}>{copy.message}</p>
+        <p class="card-sign">Leana</p>
+        <div class="card-part" data-part hidden>
+          <p class="card-eyebrow" data-plural={copy.partPlural}>{copy.part}</p>
+          <ul></ul>
+        </div>
+      </div>
+      <div class="card-right">
+        <ul class="card-figures">
+          {
+            figures.map((figure) => (
+              <li>
+                <strong>{figure.value}</strong>
+                <span>{figure.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <ol class="card-races">
+          {
+            races.map((race) => (
+              <li>
+                <time datetime={race.date}>{displayDate(race.date).slice(0, 6)}</time>
+                <span>
+                  {local(race.name, lang)}
+                  {race.id === "nice" && ` · ${local(race.city, lang)}`}
+                </span>
+                <b class:list={{ podium: race.rank <= 3 }}>{race.rank}.</b>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="card-foot">
+          <div class="card-next">
+            <p class="card-eyebrow">2027</p>
+            <ul>
+              {
+                nextStops.map((stop) => (
+                  <li>
+                    <img src={`/rewind/2026/img/${stop.coin}.jpg`} alt="" />
+                    <strong>{local(stop.name, lang)}</strong>
+                    <span>
+                      {stop.city} · <time datetime={stop.date}>{displayDate(stop.date)}</time>
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="card-scan">
+            <img src="/assets/rewind/2026/qr-rewind.svg" alt={`QR: ${site}/rewind/2026`} />
+            <p>
+              {copy.scan}<br /><strong>{site}/rewind/2026</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+      {rewind.cardDraft && <p class="card-stamp">{t.draftStamp}</p>}
+    </section>
+    <script is:inline>
+      // A personal card: ?to=Anna&part=12;Massagen|3;Rennen vor Ort puts the name in
+      // the heading and up to three figures under "Dein Beitrag". &we=1 addresses a
+      // group ("eure", "Euer Beitrag"), &message=… replaces the words of thanks. The
+      // names live in a private list outside this repository (scripts/rewind-cards.mjs).
+      // Names and words from the address are honoured only where the cards are printed
+      // (the local build), so nobody can put their own text on the published card.
+      const local = ["127.0.0.1", "localhost"].includes(location.hostname);
+      const params = new URLSearchParams(local ? location.search : "");
+      // ?bleed=1 adds 3 mm on every side for a print shop that trims the cards.
+      if (params.get("bleed")) document.documentElement.classList.add("has-bleed");
+      const heading = document.querySelector("[data-heading]");
+      if (params.get("to")) heading.textContent = heading.dataset.personal.replace("{name}", params.get("to"));
+      const message = document.querySelector("[data-message]");
+      if (params.get("we")) {
+        message.textContent = message.dataset.plural;
+        const title = document.querySelector("[data-part] .card-eyebrow");
+        title.textContent = title.dataset.plural;
+      }
+      if (params.get("message")) message.textContent = params.get("message");
+      const parts = (params.get("part") || "").split("|").filter(Boolean).slice(0, 3);
+      if (parts.length) {
+        const box = document.querySelector("[data-part]");
+        for (const part of parts) {
+          const [value, ...label] = part.split(";");
+          const item = document.createElement("li");
+          item.append(Object.assign(document.createElement("strong"), { textContent: value }));
+          item.append(Object.assign(document.createElement("span"), { textContent: label.join(";") }));
+          box.querySelector("ul").append(item);
+        }
+        box.hidden = false;
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,348 @@
+/* Thank-you card: A5 landscape, front and back, in the website's colours and type.
+   On screen the two sides sit on a grey desk; in print (PDF) each fills a sheet. */
+@font-face {
+  font-family: Manrope;
+  src: url("/assets/onepager/fonts/manrope-variable.ttf") format("truetype");
+  font-weight: 200 800;
+}
+@page {
+  size: 210mm 148mm;
+  margin: 0;
+}
+:root {
+  --paper: #f7f7f2;
+  --ink: #233b32;
+  --muted: #56635a;
+  --line: #dcded5;
+  --accent: #dae6bd;
+  --olive: #7c9257;
+  --land: #d3dac6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #c9ccc3;
+  color: var(--ink);
+  font-family: Manrope, Arial, sans-serif;
+  font-size: 8.4pt;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+img {
+  display: block;
+}
+.card-page {
+  position: relative;
+  width: 210mm;
+  height: 148mm;
+  margin: 10mm auto;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 2mm 8mm rgb(0 0 0 / 0.15);
+  break-after: page;
+}
+@media print {
+  body {
+    background: none;
+  }
+  .card-page {
+    margin: 0;
+    box-shadow: none;
+  }
+}
+.card-eyebrow {
+  font-size: 6.6pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.card-stamp {
+  position: absolute;
+  top: 6mm;
+  right: 6mm;
+  padding: 1mm 2.4mm;
+  border-radius: 1mm;
+  background: #9b2c2c;
+  color: #fff;
+  font-size: 6.4pt;
+  font-weight: 700;
+}
+
+/* Front: crossing the line in Busselton. Leana fills the right of the picture,
+   the word of thanks stands in the lower left corner. */
+.card-front {
+  color: #fff;
+  background: #1a2c25;
+}
+.card-front > img,
+.card-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.card-front > img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.card-shade {
+  background:
+    linear-gradient(90deg, rgb(12 24 17 / 0.78) 0%, rgb(12 24 17 / 0.4) 26%, rgb(12 24 17 / 0) 46%),
+    linear-gradient(0deg, rgb(12 24 17 / 0.5), transparent 30%);
+}
+.card-front-text {
+  position: absolute;
+  left: 12mm;
+  bottom: 14mm;
+  width: 56mm;
+}
+.card-front h1 {
+  font-size: 44pt;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.card-name {
+  margin-top: 3mm;
+  font-size: 10pt;
+  font-weight: 600;
+}
+.card-credit {
+  position: absolute;
+  right: 5mm;
+  bottom: 4mm;
+  font-size: 5.4pt;
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* Back: the season at a glance and the words of thanks. */
+.card-back {
+  display: grid;
+  grid-template-columns: 86mm minmax(0, 1fr);
+  gap: 10mm;
+  padding: 10mm 11mm 9mm;
+}
+.card-map {
+  display: block;
+  width: 86mm;
+  height: 46mm;
+  border-radius: 1.2mm;
+  background: #eef1e6;
+}
+.card-map .land {
+  fill: var(--land);
+}
+.card-map .border {
+  fill: none;
+  stroke: #eef1e6;
+  stroke-width: 0.16;
+}
+.card-map .visited {
+  fill: #a9bb8b;
+  stroke: #eef1e6;
+  stroke-width: 0.16;
+}
+.card-map .pin {
+  fill: var(--ink);
+  stroke: #eef1e6;
+  stroke-width: 0.4;
+}
+.card-map .home {
+  fill: #eef1e6;
+  stroke: var(--ink);
+  stroke-width: 0.45;
+}
+.card-caption {
+  margin-top: 1.6mm;
+  font-size: 6.6pt;
+  color: var(--muted);
+}
+.card-left {
+  display: flex;
+  flex-direction: column;
+}
+/* "Dein Beitrag": figures for one person, filled in from the address of a personal card. */
+.card-part {
+  margin-top: auto;
+  padding-top: 2.4mm;
+  border-top: 0.5mm solid var(--ink);
+}
+.card-part[hidden] {
+  display: none;
+}
+.card-part ul {
+  display: flex;
+  gap: 6mm;
+  margin-top: 1.6mm;
+}
+.card-part li {
+  flex: 1;
+  min-width: 0;
+}
+.card-part strong {
+  display: block;
+  font-size: 15pt;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.card-part span {
+  display: block;
+  margin-top: 0.8mm;
+  font-size: 6.6pt;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.card-left h2 {
+  margin-top: 5mm;
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.card-message {
+  margin-top: 2.6mm;
+  font-size: 8.6pt;
+  line-height: 1.5;
+}
+.card-sign {
+  margin-top: 3mm;
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.card-right {
+  display: flex;
+  flex-direction: column;
+}
+.card-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4mm 5mm;
+}
+.card-figures li {
+  border-top: 0.5mm solid var(--ink);
+  padding-top: 1.6mm;
+}
+.card-figures strong {
+  display: block;
+  font-size: 19pt;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.card-figures span {
+  display: block;
+  margin-top: 1mm;
+  font-size: 7pt;
+  font-weight: 600;
+}
+.card-races {
+  margin-top: 6mm;
+  font-size: 7.8pt;
+  line-height: 1.3;
+}
+.card-races li {
+  display: grid;
+  grid-template-columns: 13mm 1fr auto;
+  gap: 2mm;
+  padding: 1.25mm 0;
+  border-bottom: 0.2mm solid var(--line);
+}
+.card-races time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.card-races b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.card-races .podium {
+  color: #4f6a2c;
+}
+.card-foot {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4mm;
+  align-items: end;
+}
+/* The two qualification coins for 2027, side by side. */
+.card-next ul {
+  display: flex;
+  gap: 5mm;
+  margin-top: 2mm;
+}
+.card-next li {
+  width: 31mm;
+  font-size: 7pt;
+  line-height: 1.3;
+}
+.card-next img {
+  width: 19mm;
+  height: 19mm;
+  margin-bottom: 1.6mm;
+  border-radius: 50%;
+}
+.card-next strong,
+.card-next span {
+  display: block;
+}
+.card-next span {
+  color: var(--muted);
+}
+.card-scan {
+  display: grid;
+  justify-items: end;
+  gap: 1.6mm;
+  font-size: 6.2pt;
+  line-height: 1.35;
+  text-align: right;
+}
+.card-scan img {
+  width: 18mm;
+  height: 18mm;
+}
+.card-scan strong {
+  font-size: 7.4pt;
+  white-space: nowrap;
+}
+
+/* Print-shop version (?bleed=1): 3 mm of bleed on every side, so the photo runs
+   past the cut. The trimmed card is still 210 × 148 mm. */
+@page bleed {
+  size: 216mm 154mm;
+  margin: 0;
+}
+.has-bleed .card-page {
+  page: bleed;
+  width: 216mm;
+  height: 154mm;
+}
+.has-bleed .card-back {
+  padding: 13mm 14mm 12mm;
+}
+.has-bleed .card-front-text {
+  left: 15mm;
+  bottom: 17mm;
+}
+.has-bleed .card-credit {
+  right: 8mm;
+  bottom: 7mm;
+}
+.has-bleed .card-stamp {
+  top: 9mm;
+  right: 9mm;
+}

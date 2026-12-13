@@ -1,0 +1,46 @@
+---
+// A finish time as one thin bar: swim, bike, run and what is left for the two
+// transitions. The list beside it carries the times, so the bar needs no text.
+import type { RewindTexts } from "../../i18n/rewind";
+import { clock, seconds } from "../../scripts/racetime";
+
+interface Props {
+  swim: string;
+  bike: string;
+  run: string;
+  finish: string;
+  t: RewindTexts;
+}
+const { swim, bike, run, finish, t } = Astro.props;
+const transitions = seconds(finish) - seconds(swim) - seconds(bike) - seconds(run);
+const parts = [
+  { key: "swim", label: t.swim, time: swim, value: seconds(swim) },
+  { key: "bike", label: t.bike, time: bike, value: seconds(bike) },
+  { key: "run", label: t.run, time: run, value: seconds(run) },
+  { key: "rest", label: t.transitions, time: clock(transitions), value: transitions },
+];
+const summary = `${t.finish} ${finish}: ${parts.map((part) => `${part.label} ${part.time}`).join(", ")}`;
+---
+
+<div class="rw-split">
+  <div class="rw-split-bar" role="img" aria-label={summary}>
+    {parts.map((part) => <span class={`rw-seg rw-${part.key}`} style={`flex-grow:${part.value}`} />)}
+  </div>
+  <dl class="rw-split-list">
+    {
+      parts.map((part) => (
+        <div>
+          <dt>
+            <i class={`rw-dot rw-${part.key}`} />
+            {part.label}
+          </dt>
+          <dd>{part.time}</dd>
+        </div>
+      ))
+    }
+    <div class="rw-split-total">
+      <dt>{t.finish}</dt>
+      <dd>{finish}</dd>
+    </div>
+  </dl>
+</div>

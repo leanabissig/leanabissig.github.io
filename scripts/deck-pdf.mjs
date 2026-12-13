@@ -1,5 +1,6 @@
-// Prints the partnership deck from dist/ to PDF after `astro build`:
-// dist/deck/leana-bissig-partnership-de.pdf and -en.pdf. Uses Playwright's
+// Prints the partnership deck and the rewind thank-you card from dist/ to PDF
+// after `astro build`: dist/deck/leana-bissig-partnership-de.pdf and -en.pdf,
+// dist/rewind/2026/leana-bissig-danke-2026-de.pdf and -en.pdf. Uses Playwright's
 // Chromium (set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to use an installed Chrome).
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -14,6 +15,7 @@ const types = {
   ".js": "text/javascript",
   ".webp": "image/webp",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".svg": "image/svg+xml",
   ".ttf": "font/ttf",
 };
@@ -44,6 +46,13 @@ try {
     const path = join(root, "deck", `leana-bissig-partnership-${lang}.pdf`);
     await page.pdf({ path, preferCSSPageSize: true, printBackground: true, tagged: true });
     console.log(`deck: ${path.slice(root.length)}`);
+  }
+  for (const lang of ["de", "en"]) {
+    await page.goto(`http://127.0.0.1:${port}/rewind/2026/card/${lang}/`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const path = join(root, "rewind", "2026", `leana-bissig-danke-2026-${lang}.pdf`);
+    await page.pdf({ path, preferCSSPageSize: true, printBackground: true, tagged: true });
+    console.log(`card: ${path.slice(root.length)}`);
   }
 } finally {
   await browser.close();

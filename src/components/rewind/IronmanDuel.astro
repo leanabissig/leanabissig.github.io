@@ -1,0 +1,151 @@
+---
+// Both Ironmans of 2026 on one time axis. A lane is as long as its finish time;
+// the two gaps in it are the transitions (their sum is known, shown as two
+// halves). rewind.ts lets the clock run; without it the finished bars stand.
+import { linePhoto, raceById, rewind } from "../../data/rewind";
+import { local, type Lang } from "../../i18n";
+import { fill, rewindTexts } from "../../i18n/rewind";
+import { placeText } from "../../scripts/places";
+import { clock, grouped, seconds } from "../../scripts/racetime";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = rewindTexts[lang];
+const dayMonth = (iso: string) =>
+  new Intl.DateTimeFormat(lang === "de" ? "de-CH" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
+const lanes = ["thun", "busselton"].map((id) => {
+  const race = raceById(id);
+  const finish = seconds(race.finish);
+  const parts = (["swim", "bike", "run"] as const).map((key) => ({ key, value: seconds(race[key]) }));
+  const transition = (finish - parts.reduce((sum, part) => sum + part.value, 0)) / 2;
+  return { race, finish, parts, transition };
+});
+const [first, second] = lanes as [(typeof lanes)[0], (typeof lanes)[0]];
+const longest = Math.max(first.finish, second.finish);
+const rows = [
+  ...(["swim", "bike", "run"] as const).map((key) => ({
+    label: t[key],
+    a: first.race[key],
+    b: second.race[key],
+    key,
+  })),
+  { label: t.ironTotal, a: first.race.finish, b: second.race.finish, key: "total" },
+].map((row) => ({ ...row, diff: seconds(row.b) - seconds(row.a) }));
+const speed = (race: (typeof first)["race"]) => grouped(180 / (seconds(race.bike) / 3600), lang, 1);
+---
+
+<div class="rw-duel" data-duel data-longest={longest}>
+  <div class="rw-duel-head">
+    <p class="rw-duel-clock">
+      <span>{t.duelClock}</span>
+      <output data-duel-clock>{clock(longest)}</output>
+    </p>
+    <button type="button" class="rw-button" data-duel-play data-again={t.duelAgain}>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"></path></svg>
+      <span>{t.duelPlay}</span>
+    </button>
+  </div>
+  <div class="rw-lanes" role="img" aria-label={`${t.duelLabel}: ${first.race.finish} / ${second.race.finish}`}>
+    {
+      lanes.map(({ race, finish, parts, transition }) => (
+        <div class="rw-lane" data-lane data-finish={finish}>
+          <p class="rw-lane-name">
+            <strong>{local(race.city, lang)}</strong> · {dayMonth(race.date)}
+          </p>
+          <div class="rw-lane-track">
+            <div class="rw-lane-bar" style={`width:${((finish / longest) * 100).toFixed(3)}%`}>
+              {parts.map((part, index) => (
+                <>
+                  {index > 0 && <span class="rw-seg rw-gap" style={`flex-grow:${transition}`} />}
+                  <span class={`rw-seg rw-${part.key}`} style={`flex-grow:${part.value}`} />
+                </>
+              ))}
+            </div>
+          </div>
+          <p class="rw-lane-result">
+            <strong>{race.finish}</strong> · {placeText(race.rank, lang)}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="rw-duel-foot">
+    <ul class="rw-legend">
+      {
+        (["swim", "bike", "run"] as const).map((key) => (
+          <li>
+            <i class={`rw-dot rw-${key}`} />
+            {t[key]}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="rw-duel-gap" data-duel-gap>
+      <strong>{clock(first.finish - second.finish)}</strong>
+      {t.duelGap}
+    </p>
+  </div>
+</div>
+
+<div class="rw-iron-detail">
+  <table class="rw-iron-table">
+    <caption>{t.ironTable}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t.ironPart}</th>
+        <th scope="col">{local(first.race.city, lang)}</th>
+        <th scope="col">{local(second.race.city, lang)}</th>
+        <th scope="col">{t.ironDiff}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr class:list={{ "rw-row-total": row.key === "total" }}>
+            <th scope="row">
+              {row.key !== "total" && <i class={`rw-dot rw-${row.key}`} />}
+              {row.label}
+            </th>
+            <td>{row.a}</td>
+            <td>{row.b}</td>
+            <td>
+              {clock(Math.abs(row.diff))} {row.diff < 0 ? t.ironFaster : t.ironSlower}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <div class="rw-iron-notes">
+    <figure class="rw-card-photo">
+      <img
+        src={`/assets/rewind/2026/${linePhoto.file}-640.webp`}
+        srcset={`/assets/rewind/2026/${linePhoto.file}-640.webp 640w, /assets/rewind/2026/${linePhoto.file}-1200.webp 1200w`}
+        sizes="(max-width: 900px) 92vw, 440px"
+        width={linePhoto.width}
+        height={linePhoto.height}
+        alt={local(linePhoto.alt, lang)}
+        style={`object-position:${linePhoto.focus}`}
+        loading="lazy"
+      />
+      {rewind.credits && (
+        <figcaption>
+          {t.photo}: {linePhoto.credit}
+        </figcaption>
+      )}
+    </figure>
+    <p>
+      <strong>{local(first.race.city, lang)}.</strong>{" "}
+      {t.ironThun}
+    </p>
+    <p>
+      <strong>{local(second.race.city, lang)}.</strong>{" "}
+      {t.ironBusselton}
+    </p>
+    <p class="rw-muted">{fill(t.ironSpeed, { from: speed(first.race), to: speed(second.race) })} {t.ironNote}</p>
+  </div>
+</div>

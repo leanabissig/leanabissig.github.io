@@ -1,0 +1,39 @@
+---
+// One round of the guessing game: a question with choices, and the chapter body
+// that opens once the visitor has guessed or skipped. Without JavaScript the
+// question is hidden and the body is simply there.
+import type { RewindTexts } from "../../i18n/rewind";
+
+interface Props {
+  id: string;
+  question: string;
+  options: string[];
+  /** Index of the right option. */
+  answer: number;
+  reveal: string;
+  t: RewindTexts;
+}
+const { id, question, options, answer, reveal, t } = Astro.props;
+---
+
+<div class="rw-guess" data-guess={id} data-answer={answer}>
+  <p class="rw-guess-kicker">{t.guessKicker}</p>
+  <p class="rw-guess-question" id={`guess-${id}`}>{question}</p>
+  <div class="rw-guess-options" role="group" aria-labelledby={`guess-${id}`}>
+    {
+      options.map((option, index) => (
+        <button type="button" data-option={index}>
+          {option}
+        </button>
+      ))
+    }
+  </div>
+  <p class="rw-guess-result" role="status" hidden>
+    <strong data-verdict data-right={t.guessRight} data-wrong={t.guessWrong}></strong>
+    {reveal}
+  </p>
+  <button type="button" class="rw-guess-skip">{t.guessSkip}</button>
+</div>
+<div class="rw-reveal" data-reveal={id}>
+  <slot />
+</div>

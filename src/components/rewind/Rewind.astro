@@ -1,0 +1,487 @@
+---
+// The 2026 season rewind: a cold open at the last finish line, then six
+// chapters, each opened by a guess. All facts come from src/data/rewind.ts.
+import ArrowIcon from "../ArrowIcon.astro";
+import Base from "../../layouts/Base.astro";
+// After Base, so these rules follow site.css.
+import "../../styles/rewind.css";
+import Guess from "./Guess.astro";
+import IronmanDuel from "./IronmanDuel.astro";
+import SeasonMap from "./SeasonMap.astro";
+import SplitBar from "./SplitBar.astro";
+import TrainingYear from "./TrainingYear.astro";
+import { profile } from "../../data/profile";
+import { heroPhoto, nextStops, nice, raceById, races, rewind, thanksPhoto, totals, training } from "../../data/rewind";
+import { languages, local, pagePath, type Lang, type Localized } from "../../i18n";
+import { fill, rewindTexts } from "../../i18n/rewind";
+import { displayDate } from "../../scripts/dates";
+import { englishOrdinal, placeText } from "../../scripts/places";
+import { clock, grouped, seconds } from "../../scripts/racetime";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = rewindTexts[lang];
+const l = (value: Localized) => local(value, lang);
+const n = (value: number, digits = 0) => grouped(value, lang, digits);
+const url = (path: string) => new URL(path, profile.site).href;
+const last = races.at(-1)!;
+// "8:36:13 · Rang 2 am Ironman Western Australia" under the title.
+const result = fill(t.introResult, {
+  time: last.finish,
+  rank: lang === "en" ? `${last.rank}${englishOrdinal(last.rank)}` : last.rank,
+  race: l(last.name),
+});
+const niceNow = raceById("nice");
+const fastest = (key: "finish" | "run", format: "middle" | "long") =>
+  races.filter((race) => race.format === format).toSorted((a, b) => seconds(a[key]) - seconds(b[key]))[0]!;
+const chapters = [
+  { id: "numbers", label: t.numbersKicker },
+  { id: "map", label: t.mapKicker },
+  { id: "ironman", label: t.ironKicker },
+  { id: "nice", label: t.niceKicker },
+  { id: "training", label: t.trainKicker },
+  { id: "next", label: t.nextKicker },
+];
+const number = (id: string) => String(chapters.findIndex((chapter) => chapter.id === id) + 1).padStart(2, "0");
+const tiles = [
+  { value: totals.races, label: t.tileRaces, note: fill(t.tileRacesNote, { middle: totals.middle, long: totals.long }) },
+  {
+    value: totals.countries,
+    label: t.tileCountries,
+    note: [...new Set(races.map((race) => l(race.country)))].join(", "),
+  },
+  { value: totals.podiums, label: t.tilePodiums, note: t.tilePodiumsNote },
+  { value: nextStops.length, label: t.tileSlots, note: t.tileSlotsNote },
+];
+const timeParts = [
+  { key: "swim", label: t.swim, value: totals.seconds.swim },
+  { key: "bike", label: t.bike, value: totals.seconds.bike },
+  { key: "run", label: t.run, value: totals.seconds.run },
+  { key: "rest", label: t.transitions, value: totals.seconds.transitions },
+];
+// The busiest stretch: six races from Elsinore to Cascais (Leana's pick, 13.12.2026).
+const dense = races.slice(
+  races.findIndex((race) => race.id === "elsinore"),
+  races.findIndex((race) => race.id === "cascais") + 1,
+);
+const denseWeeks = Math.round((Date.parse(dense.at(-1)!.date) - Date.parse(dense[0]!.date)) / 864e5 / 7);
+const bests = [
+  { value: fastest("finish", "middle").finish, label: t.bestMiddle, note: t.bestMiddleNote },
+  { value: fastest("run", "middle").run, label: t.bestHalf, note: t.bestHalfNote },
+  { value: fastest("run", "long").run, label: t.bestMarathon, note: t.bestMarathonNote },
+  {
+    value: String(dense.length),
+    label: fill(t.bestDense, { weeks: denseWeeks }),
+    note: fill(t.bestDenseNote, { from: l(dense[0]!.city), to: l(dense.at(-1)!.city) }),
+  },
+];
+const niceCards = [nice.then, niceNow].map((race, index) => ({
+  date: race.date,
+  rank: race.rank,
+  swim: race.swim,
+  bike: race.bike,
+  run: race.run,
+  finish: race.finish,
+  photo: race.photo!,
+  title: index ? t.niceNow : t.niceThen,
+  note: index ? t.niceNowNote : t.niceThenNote,
+}));
+const today = Date.now();
+const daysTo = (iso: string) => Math.max(0, Math.ceil((Date.parse(`${iso}T00:00:00Z`) - today) / 864e5));
+const coin = (name: string, side: string) => `/assets/onepager/images/${name}-${side}.webp`;
+---
+
+<Base lang={lang} title={t.title}>
+  <Fragment slot="head">
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#233b32" />
+    {rewind.draft && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url(t.path)} />
+    {languages.map((code) => <link rel="alternate" hreflang={code} href={url(rewindTexts[code].path)} />)}
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.ogDescription} />
+    <meta property="og:url" content={url(t.path)} />
+    <meta property="og:image" content={url(`/assets/rewind/2026/${heroPhoto.file}-1800.webp`)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </Fragment>
+
+  <a class="skip-link" href="#numbers">{t.skip}</a>
+  <div class="rw-progress" aria-hidden="true"></div>
+  {rewind.draft && rewind.stamp && <p class="rw-draft">{t.draftStamp}</p>}
+
+  <header class="rw-top">
+    <a class="wordmark" href={pagePath(lang)} aria-label={`Leana Bissig, ${t.home}`}>lb<span>.</span></a>
+    <span class="masthead-label">{t.label}</span>
+    <nav class="languages" aria-label={t.languages}>
+      {
+        languages.map((code, index) => (
+          <>
+            {index > 0 && <span aria-hidden="true">/</span>}
+            <a
+              href={rewindTexts[code].path}
+              hreflang={code}
+              lang={code}
+              aria-label={code === "de" ? "Deutsch" : "English"}
+              aria-current={code === lang ? "page" : undefined}
+            >
+              {code.toUpperCase()}
+            </a>
+          </>
+        ))
+      }
+    </nav>
+  </header>
+
+  <main class="rw">
+    <section class="rw-intro" id="intro">
+      <img
+        class="rw-intro-photo"
+        src={`/assets/rewind/2026/${heroPhoto.file}-900.webp`}
+        srcset={`/assets/rewind/2026/${heroPhoto.file}-900.webp 900w, /assets/rewind/2026/${heroPhoto.file}-1800.webp 1800w`}
+        sizes="100vw"
+        width={heroPhoto.width}
+        height={heroPhoto.height}
+        alt={l(heroPhoto.alt)}
+        fetchpriority="high"
+      />
+      <div class="rw-intro-shade"></div>
+      <div class="rw-intro-text">
+        <p class="eyebrow">{t.introEyebrow}</p>
+        <h1 class="rw-intro-title" data-tape data-text={t.introTitle}>{t.introTitle}</h1>
+        <p class="rw-intro-label" data-tape-label data-label={result}>{result}</p>
+        <p class="rw-intro-lead">{t.introLead}</p>
+        <p class="rw-intro-question">{t.introQuestion}</p>
+        <div class="rw-intro-actions">
+          <a class="rw-button rw-button-light" href="#numbers" data-rewind>
+            <svg viewBox="0 0 20 16" width="18" height="14" aria-hidden="true"><path d="M10 2v12L1 8zM19 2v12l-9-6z"></path></svg>
+            <span>{t.introStart}</span>
+          </a>
+          <a class="rw-link-light" href="#numbers" data-plain>{t.introPlain}</a>
+        </div>
+        <p class="rw-intro-hint">{t.introHint}</p>
+      </div>
+      {rewind.credits && <p class="rw-credit">{t.photo}: {heroPhoto.credit}</p>}
+      <ol class="rw-tape-stops" hidden>
+        {races.map((race) => <li data-date={race.date}>{l(race.city)}</li>)}
+      </ol>
+    </section>
+
+    <nav class="rw-chapters" aria-label={t.chapters}>
+      <ol>
+        {
+          chapters.map((chapter, index) => (
+            <li>
+              <a href={`#${chapter.id}`}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span> {chapter.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <section class="rw-chapter" id="numbers">
+      <header class="rw-head">
+        <p class="eyebrow"><span>{number("numbers")}</span> {t.numbersKicker}</p>
+        <h2>{t.numbersTitle}</h2>
+        <p class="rw-lead">{fill(t.numbersLead, { days: totals.spanDays })}</p>
+      </header>
+      <Guess
+        id="hours"
+        question={t.guessHoursQuestion}
+        options={t.guessHoursOptions}
+        answer={2}
+        reveal={t.guessHoursReveal}
+        t={t}
+      >
+        <ul class="rw-tiles">
+          {
+            tiles.map((tile) => (
+              <li class="rw-tile">
+                <p class="rw-figure" data-count={tile.value}>
+                  {tile.value}
+                </p>
+                <p class="rw-tile-label">{tile.label}</p>
+                <p class="rw-tile-note">{tile.note}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="rw-wide-tiles">
+          <div class="rw-tile">
+            <p class="rw-figure" data-count={totals.seconds.finish} data-count-kind="clock">
+              {clock(totals.seconds.finish)}
+            </p>
+            <p class="rw-tile-label">{t.tileTime}</p>
+            <div class="rw-split">
+              <div class="rw-split-bar" role="img" aria-label={t.splitBar}>
+                {timeParts.map((part) => <span class={`rw-seg rw-${part.key}`} style={`flex-grow:${part.value}`} />)}
+              </div>
+              <dl class="rw-split-list">
+                {
+                  timeParts.map((part) => (
+                    <div>
+                      <dt>
+                        <i class={`rw-dot rw-${part.key}`} />
+                        {part.label}
+                      </dt>
+                      <dd>{clock(part.value)}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+          </div>
+          <div class="rw-tile">
+            <p class="rw-figure">
+              <span data-count={Math.round(totals.km.all)}>{n(totals.km.all)}</span>
+              <small>km</small>
+            </p>
+            <p class="rw-tile-label">{t.tileDistance}</p>
+            <p class="rw-tile-note">
+              {
+                fill(t.tileDistanceNote, {
+                  swim: n(totals.km.swim),
+                  bike: n(totals.km.bike),
+                  run: n(totals.km.run),
+                })
+              }
+            </p>
+          </div>
+        </div>
+        <h3 class="rw-subtitle">{t.bestTitle}</h3>
+        <ul class="rw-records">
+          {
+            bests.map((best) => (
+              <li>
+                <p class="rw-record-value">{best.value}</p>
+                <p class="rw-record-label">{best.label}</p>
+                <p class="rw-tile-note">{best.note}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </Guess>
+    </section>
+
+    <section class="rw-chapter rw-tinted" id="map">
+      <header class="rw-head">
+        <p class="eyebrow"><span>{number("map")}</span> {t.mapKicker}</p>
+        <h2>{t.mapTitle}</h2>
+        <p class="rw-lead">{t.mapLead}</p>
+      </header>
+      <Guess
+        id="far"
+        question={t.guessFarQuestion}
+        options={t.guessFarOptions}
+        answer={2}
+        reveal={fill(t.guessFarReveal, { europe: n(totals.airEurope) })}
+        t={t}
+      >
+        <SeasonMap lang={lang} />
+      </Guess>
+    </section>
+
+    <section class="rw-chapter" id="ironman">
+      <header class="rw-head">
+        <p class="eyebrow"><span>{number("ironman")}</span> {t.ironKicker}</p>
+        <h2>{t.ironTitle}</h2>
+        <p class="rw-lead">{t.ironLead}</p>
+      </header>
+      <Guess
+        id="iron"
+        question={t.guessIronQuestion}
+        options={t.guessIronOptions}
+        answer={2}
+        reveal={t.guessIronReveal}
+        t={t}
+      >
+        <IronmanDuel lang={lang} />
+      </Guess>
+    </section>
+
+    <section class="rw-chapter rw-tinted" id="nice">
+      <header class="rw-head">
+        <p class="eyebrow"><span>{number("nice")}</span> {t.niceKicker}</p>
+        <h2>{t.niceTitle}</h2>
+        <p class="rw-lead">{t.niceLead}</p>
+      </header>
+      <Guess
+        id="roadbike"
+        question={t.guessBikeQuestion}
+        options={t.guessBikeOptions}
+        answer={1}
+        reveal={t.guessBikeReveal}
+        t={t}
+      >
+        <div class="rw-then-now">
+          {
+            niceCards.map((card) => (
+              <article class="rw-card rw-year-card">
+                <figure class="rw-card-photo">
+                  <img
+                    src={`/assets/rewind/2026/${card.photo.file}-640.webp`}
+                    srcset={`/assets/rewind/2026/${card.photo.file}-640.webp 640w, /assets/rewind/2026/${card.photo.file}-1200.webp 1200w`}
+                    sizes="(max-width: 700px) 92vw, 440px"
+                    width={card.photo.width}
+                    height={card.photo.height}
+                    alt={l(card.photo.alt)}
+                    style={card.photo.focus && `object-position:${card.photo.focus}`}
+                    loading="lazy"
+                  />
+                  {rewind.credits && (
+                    <figcaption>
+                      {t.photo}: {card.photo.credit.startsWith("@") ? card.photo.credit : t.photoOwn}
+                    </figcaption>
+                  )}
+                </figure>
+                <p class="rw-card-meta">
+                  <time datetime={card.date}>{displayDate(card.date)}</time>
+                </p>
+                <h3>{card.title}</h3>
+                <p class="rw-rank">
+                  <strong>{card.finish}</strong>
+                  <span class="rw-tag">{placeText(card.rank, lang)}</span>
+                </p>
+                <p class="rw-story">{card.note}</p>
+                <SplitBar swim={card.swim} bike={card.bike} run={card.run} finish={card.finish} t={t} />
+              </article>
+            ))
+          }
+        </div>
+        <p class="rw-callout">
+          {
+            fill(t.niceDiff, {
+              time: clock(seconds(nice.then.finish) - seconds(niceNow.finish)),
+              bike: clock(seconds(nice.then.bike) - seconds(niceNow.bike)),
+            })
+          }
+        </p>
+        <blockquote class="rw-quote rw-quote-large" lang="en">“{nice.quote}”</blockquote>
+      </Guess>
+    </section>
+
+    <section class="rw-chapter" id="training">
+      <header class="rw-head">
+        <p class="eyebrow"><span>{number("training")}</span> {t.trainKicker}</p>
+        <h2>{t.trainTitle}</h2>
+        <p class="rw-lead">{t.trainLead}</p>
+      </header>
+      <Guess
+        id="work"
+        question={t.guessTrainQuestion}
+        options={t.guessTrainOptions}
+        answer={training.hours > (training.work.hours ?? 0) ? 0 : 1}
+        reveal={fill(t.guessTrainReveal, { training: n(training.hours), work: n(training.work.hours ?? 0) })}
+        t={t}
+      >
+        <TrainingYear lang={lang} />
+      </Guess>
+    </section>
+
+    <section class="rw-chapter rw-dark" id="next">
+      <header class="rw-head">
+        <p class="eyebrow"><span>{number("next")}</span> {t.nextKicker}</p>
+        <h2>{t.nextTitle}</h2>
+        <p class="rw-lead">{t.nextLead}</p>
+      </header>
+      <div class="rw-tickets">
+        {
+          nextStops.map((stop) => (
+            <figure class="coin-item rw-ticket">
+              <button
+                type="button"
+                class="coin coin-brass"
+                aria-pressed="false"
+                aria-label={fill(t.nextFlip, { city: stop.city })}
+              >
+                <span class="coin-inner">
+                  {["front", "back"].map((side) => (
+                    <span class:list={["coin-face", { "coin-back": side === "back" }]}>
+                      <img src={coin(stop.coin, side)} alt="" width="400" height="400" loading="lazy" />
+                      <span class="coin-sheen" />
+                    </span>
+                  ))}
+                </span>
+              </button>
+              <figcaption>
+                <strong>
+                  {l(stop.name)} · {stop.city}
+                </strong>
+                <time datetime={stop.date}>{displayDate(stop.date)}</time>
+                <span class="rw-countdown" data-countdown={stop.date} data-text={t.nextDays}>
+                  {fill(t.nextDays, { days: daysTo(stop.date) })}
+                </span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+
+      <div
+        class="rw-score"
+        data-score
+        data-text={t.scoreText}
+        data-none={t.scoreNone}
+        data-all={t.scoreAll}
+        data-good={t.scoreGood}
+        data-low={t.scoreLow}
+        data-share={t.shareText}
+        data-url={url(t.path)}
+        hidden
+      >
+        <p class="eyebrow">{t.scoreTitle}</p>
+        <p class="rw-score-line" data-score-line></p>
+        <p class="rw-score-verdict" data-score-verdict></p>
+        <button type="button" class="rw-button rw-button-light" data-share-button data-copied={t.shareCopied} hidden>
+          <span>{t.share}</span>
+        </button>
+      </div>
+
+      <figure class="rw-thanks-photo">
+        <img
+          src={`/assets/rewind/2026/${thanksPhoto.file}-900.webp`}
+          srcset={`/assets/rewind/2026/${thanksPhoto.file}-900.webp 900w, /assets/rewind/2026/${thanksPhoto.file}-1800.webp 1800w`}
+          sizes="(max-width: 1080px) 92vw, 1040px"
+          width={thanksPhoto.width}
+          height={thanksPhoto.height}
+          alt={l(thanksPhoto.alt)}
+          style={`object-position:${thanksPhoto.focus}`}
+          loading="lazy"
+        />
+        {rewind.credits && <figcaption>{t.photo}: {thanksPhoto.credit}</figcaption>}
+      </figure>
+      <p class="rw-thanks">{t.thanks}</p>
+      <div class="rw-cta">
+        <a class="contact-button" href={profile.instagram} rel="noopener"
+          >{t.ctaInstagram} <span aria-hidden="true"><ArrowIcon /></span></a
+        >
+        <a class="contact-button" href={`${pagePath(lang)}?tab=story`}
+          >{t.ctaHome} <span aria-hidden="true"><ArrowIcon /></span></a
+        >
+        <a class="contact-button" href={`${pagePath(lang)}?tab=support`}
+          >{t.ctaPartner} <span aria-hidden="true"><ArrowIcon /></span></a
+        >
+      </div>
+    </section>
+  </main>
+
+  <footer class="rw-footer">
+    <p>{t.sources}</p>
+    <p>
+      © {new Date().getFullYear()}
+      {profile.name} · <a href={pagePath(lang)}>{new URL(profile.site).host}</a>
+    </p>
+  </footer>
+</Base>
+
+<script>
+  import "../../scripts/rewind";
+</script>

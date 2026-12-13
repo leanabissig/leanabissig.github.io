@@ -1,0 +1,253 @@
+---
+// The season on a map: one stop per race, the straight line from Winterthur to
+// each, and a card with the race's facts. rewind.ts moves the view; without
+// JavaScript the map shows Europe and every card is listed below it.
+import map from "../../data/rewind-map.json";
+import { nextStops, races, rewind, totals } from "../../data/rewind";
+import { local, type Lang, type Localized } from "../../i18n";
+import { fill, rewindTexts } from "../../i18n/rewind";
+import { displayDate } from "../../scripts/dates";
+import { distanceKm, fitView, project, routePath, type Point, type View } from "../../scripts/geo";
+import { placeText } from "../../scripts/places";
+import { grouped } from "../../scripts/racetime";
+import SplitBar from "./SplitBar.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = rewindTexts[lang];
+const l = (value: Localized) => local(value, lang);
+const km = (value: number) => `${grouped(value, lang)} km`;
+
+// The map frame is 4:3 at every width (rewind.css), so each view can be fixed here.
+const ASPECT = 4 / 3;
+const home = project(rewind.home);
+const stops = races.map((race, index) => ({
+  race,
+  number: String(index + 1).padStart(2, "0"),
+  point: project(race),
+  air: totals.airKm[index]!,
+  view: fitView([home, project(race)], ASPECT, index === races.length - 1 ? 0.16 : 0.5, 13),
+}));
+const upcoming = nextStops.map((stop) => ({ stop, point: project(stop), air: Math.round(distanceKm(rewind.home, stop)) }));
+const overview = fitView([home, ...stops.slice(0, -1).map((stop) => stop.point)], ASPECT, 0.16);
+// The great circle to Kona climbs to 79.6° north; keep its crest in the picture.
+const crest = project({ lat: 80, lon: -75 });
+const world = fitView([home, crest, stops.at(-1)!.point, ...upcoming.map((stop) => stop.point)], ASPECT, 0.06);
+const viewText = (view: View) => view.map((value) => value.toFixed(2)).join(" ");
+// Where a point sits in the overview, for the page before JavaScript runs.
+const place = ([x, y]: Point) =>
+  `left:${(((x - overview[0]) / overview[2]) * 100).toFixed(2)}%;top:${(((y - overview[1]) / overview[3]) * 100).toFixed(2)}%`;
+const [dx0, dy0, dx1, dy1] = map.detail;
+---
+
+<div class="rw-explorer" data-explorer>
+  <div class="rw-map-column">
+    <div class="rw-map" data-map>
+      <svg class="rw-map-svg" viewBox={viewText(overview)} role="img" aria-label={t.mapLabel}>
+        <defs>
+          <clipPath id="rw-outside-europe">
+            <path
+              clip-rule="evenodd"
+              d={`M0 0H${map.width}V${map.height}H0ZM${dx0} ${dy0}H${dx1}V${dy1}H${dx0}Z`}></path>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#rw-outside-europe)">
+          <path class="rw-land" d={map.world.land}></path>
+          <path class="rw-border" d={map.world.borders}></path>
+        </g>
+        <path class="rw-land" d={map.europe.land}></path>
+        <path class="rw-border" d={map.europe.borders}></path>
+        {
+          Object.entries(map.countries).map(([code, d]) => (
+            <path class="rw-visited" data-country={code} d={d} />
+          ))
+        }
+        {
+          stops.map(({ race }) => (
+            <path class="rw-route" data-route={race.id} d={routePath(rewind.home, race)} pathLength="1" />
+          ))
+        }
+        {
+          upcoming.map(({ stop }) => (
+            <path class="rw-route rw-route-next" data-route="next" d={routePath(rewind.home, stop)} pathLength="1" />
+          ))
+        }
+      </svg>
+      <div class="rw-pins">
+        <span class="rw-home" data-x={home[0].toFixed(2)} data-y={home[1].toFixed(2)} style={place(home)}>
+          <span class="rw-pin-label">{rewind.home.name}</span>
+        </span>
+        {
+          stops.map(({ race, number, point }) => (
+            <button
+              type="button"
+              class="rw-pin"
+              data-goto={race.id}
+              data-x={point[0].toFixed(2)}
+              data-y={point[1].toFixed(2)}
+              style={place(point)}
+              aria-label={fill(t.mapPin, { n: Number(number), race: l(race.name), city: l(race.city) })}
+            >
+              <span class="rw-pin-label">{l(race.city)}</span>
+            </button>
+          ))
+        }
+        {
+          upcoming.map(({ stop, point }) => (
+            <span
+              class="rw-pin rw-pin-next"
+              data-x={point[0].toFixed(2)}
+              data-y={point[1].toFixed(2)}
+              style={place(point)}
+            >
+              <span class="rw-pin-label">{stop.city} 2027</span>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+    <p class="rw-map-readout" aria-live="polite"></p>
+  </div>
+
+  <div class="rw-race-column">
+    <div class="rw-stop-bar">
+      <button type="button" class="rw-step" data-step="-1" aria-label={t.mapPrevious}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg>
+      </button>
+      <div class="rw-stops" data-stops aria-label={t.mapStops}>
+        <button type="button" class="rw-stop" data-stop="all" data-view={viewText(overview)}>{t.mapAll}</button>
+        {
+          stops.map(({ race, number, view, air }) => (
+            <button
+              type="button"
+              class="rw-stop"
+              data-stop={race.id}
+              data-view={viewText(view)}
+              data-country={race.countryCode}
+              data-readout={`${t.mapAir}: ${km(air)}`}
+            >
+              <span class="rw-stop-number">{number}</span> {l(race.city)}
+            </button>
+          ))
+        }
+        <button type="button" class="rw-stop" data-stop="next" data-view={viewText(world)}>{t.mapNext}</button>
+      </div>
+      <button type="button" class="rw-step" data-step="1" aria-label={t.mapFollowing}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg>
+      </button>
+    </div>
+    <button type="button" class="rw-button rw-play" data-play data-play-label={t.mapPlay} data-pause-label={t.mapPause}>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="rw-icon-play" d="M4 2.5v11l9-5.5z"></path><path class="rw-icon-pause" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+      <span>{t.mapPlay}</span>
+    </button>
+
+    <div class="rw-cards">
+      <article class="rw-card" id="rw-card-all" data-card="all">
+        <h3>{t.mapAllTitle}</h3>
+        <table class="rw-season-table">
+          <thead>
+            <tr>
+              <th scope="col">{t.mapDate}</th>
+              <th scope="col">{t.mapRace}</th>
+              <th scope="col">{t.mapRank}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              stops.map(({ race }) => (
+                <tr>
+                  <td>
+                    <time datetime={race.date}>{displayDate(race.date).slice(0, 6)}</time>
+                  </td>
+                  <th scope="row">
+                    <button type="button" data-goto={race.id}>
+                      {l(race.name)}
+                    </button>
+                    <span>{l(race.city)}</span>
+                  </th>
+                  <td class:list={{ "rw-podium": race.rank <= 3 }}>{race.rank}.</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="rw-card-note">
+          {fill(t.mapReturn, { km: grouped(totals.airReturn, lang), earth: grouped(rewind.earthKm, lang) })}
+        </p>
+      </article>
+      {
+        stops.map(({ race, number, air }) => (
+          <article class="rw-card rw-race" id={`rw-card-${race.id}`} data-card={race.id}>
+            <p class="rw-card-meta">
+              {fill(t.mapRaceOf, { n: Number(number), total: races.length })} ·{" "}
+              <time datetime={race.date}>{displayDate(race.date)}</time>
+            </p>
+            <h3>{l(race.name)}</h3>
+            <p class="rw-card-place">
+              {l(race.city)}, {l(race.country)} · {t[race.format]}
+            </p>
+            <p class="rw-rank">
+              <strong class:list={{ "rw-podium": race.rank <= 3 }}>{placeText(race.rank, lang)}</strong>
+              {race.tag && <span class="rw-tag">{l(race.tag)}</span>}
+            </p>
+            {race.photo && (
+              <figure class="rw-card-photo">
+                <img
+                  src={`/assets/rewind/2026/${race.photo.file}-640.webp`}
+                  srcset={`/assets/rewind/2026/${race.photo.file}-640.webp 640w, /assets/rewind/2026/${race.photo.file}-1200.webp 1200w`}
+                  sizes="(max-width: 900px) 92vw, 420px"
+                  width={race.photo.width}
+                  height={race.photo.height}
+                  alt={l(race.photo.alt)}
+                  style={race.photo.focus && `object-position:${race.photo.focus}`}
+                  loading="lazy"
+                />
+                {rewind.credits && (
+                  <figcaption>
+                    {t.photo}: {race.photo.credit}
+                  </figcaption>
+                )}
+              </figure>
+            )}
+            <p class="rw-story">{l(race.story)}</p>
+            {race.quote && (
+              <blockquote class="rw-quote" lang="en">
+                “{race.quote}”
+              </blockquote>
+            )}
+            <SplitBar swim={race.swim} bike={race.bike} run={race.run} finish={race.finish} t={t} />
+            <p class="rw-air">
+              {t.mapAir}: <strong>{km(air)}</strong>
+            </p>
+          </article>
+        ))
+      }
+      <article class="rw-card" id="rw-card-next" data-card="next">
+        <p class="rw-card-meta">2027</p>
+        <h3>{t.mapNextTitle}</h3>
+        <p class="rw-story">
+          {
+            fill(t.mapNextText, {
+              chattanooga: grouped(upcoming[0]!.air, lang),
+              kona: grouped(upcoming[1]!.air, lang),
+            })
+          }
+        </p>
+        <ul class="rw-next-list">
+          {
+            upcoming.map(({ stop }) => (
+              <li>
+                <time datetime={stop.date}>{displayDate(stop.date)}</time>
+                <span>
+                  {l(stop.name)} · {stop.city}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </div>
+</div>

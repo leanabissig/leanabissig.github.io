@@ -1,0 +1,26 @@
+---
+// /rewind/ always leads to the newest season rewind; each edition keeps its own
+// address (/rewind/2026/), so links and the QR code on the thank-you cards stay valid.
+import { rewindTexts } from "../../../i18n/rewind";
+
+const target = rewindTexts.en.path;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={`https://leanabissig.ch${target}`} />
+    <title>Rewind · Leana Bissig</title>
+    <script is:inline define:vars={{ target }}>
+      // Keep a chapter link (#map) on the way.
+      location.replace(target + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p><a href={target}>Continue to Rewind 2026</a></p>
+  </body>
+</html>

@@ -1,0 +1,272 @@
+---
+// The training year from TrainingPeaks: totals, the three sports, hours per
+// month and a few entries from the diary. The comparison with work is drawn
+// only once Leana's working hours are in rewind.ts.
+import { races, rewind, totals, training } from "../../data/rewind";
+import type { Lang } from "../../i18n";
+import { fill, rewindTexts } from "../../i18n/rewind";
+import { grouped } from "../../scripts/racetime";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = rewindTexts[lang];
+const n = (value: number, digits = 0) => grouped(value, lang, digits);
+const sport = (id: string) => training.sports.find((entry) => entry.id === id)!;
+const perWeek = training.hours / (training.days / 7);
+const tiles = [
+  {
+    value: Math.round(training.hours),
+    label: t.trainHours,
+    note: fill(t.trainHoursNote, { week: n(perWeek, 1) }),
+  },
+  {
+    value: training.sessions,
+    label: t.trainSessions,
+    note: fill(t.trainSessionsNote, { days: training.records.tripleDays }),
+  },
+  {
+    value: training.activeDays,
+    label: t.trainDays,
+    note: fill(t.trainDaysNote, { days: training.days, rest: training.days - training.activeDays }),
+  },
+  {
+    value: training.elevation,
+    label: t.trainClimb,
+    note: fill(t.trainClimbNote, { times: n(training.elevation / training.everest, 1) }),
+  },
+];
+const sports = [
+  { id: "swim", label: t.swim, note: t.trainSwimNote },
+  { id: "bike", label: t.bike, note: fill(t.trainBikeNote, { km: n(totals.airFarthest) }) },
+  { id: "run", label: t.run, note: fill(t.trainRunNote, { marathons: Math.ceil(sport("run").km / 42.195) }) },
+].map((entry) => ({ ...entry, ...sport(entry.id) }));
+const strength = sport("strength");
+
+// Hours per month, stacked from the bottom: swim, bike, run, strength.
+const series = [
+  { key: "swim", label: t.swim },
+  { key: "bike", label: t.bike },
+  { key: "run", label: t.run },
+  { key: "rest", label: t.strength },
+];
+const months = training.months.map((hours, index) => ({
+  name: t.monthNames[index]!,
+  hours,
+  total: hours.reduce((a, b) => a + b, 0),
+  ranks: races.filter((race) => Number(race.date.slice(5, 7)) === index + 1).map((race) => race.rank),
+}));
+const top = Math.ceil(Math.max(...months.map((month) => month.total)) / 50) * 50;
+const ticks = Array.from({ length: top / 50 + 1 }, (_, index) => index * 50);
+const percent = (value: number, of: number) => `${((value / of) * 100).toFixed(2)}%`;
+
+const records = [
+  {
+    value: `${n(training.records.longestRideKm)} km`,
+    label: t.recordRide,
+    note: fill(t.recordRideNote, { time: training.records.longestRideTime }),
+  },
+  { value: `${n(training.records.biggestWeekHours, 1)} h`, label: t.recordWeek, note: t.recordWeekNote },
+  { value: String(training.records.longestStreakDays), label: t.recordStreak, note: t.recordStreakNote },
+  {
+    value: `${n(training.records.timeTrialKm)} km`,
+    label: t.recordTt,
+    note: fill(t.recordTtNote, { virtual: n(training.records.virtualKm) }),
+  },
+];
+const growth = (now: number, before: number) => Math.round((now / before - 1) * 100);
+const work = training.work.hours;
+const workTop = Math.max(training.hours, work ?? 0);
+---
+
+<ul class="rw-tiles rw-tiles-4">
+  {
+    tiles.map((tile) => (
+      <li class="rw-tile">
+        <p class="rw-figure" data-count={tile.value}>
+          {n(tile.value)}
+        </p>
+        <p class="rw-tile-label">{tile.label}</p>
+        <p class="rw-tile-note">{tile.note}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<ul class="rw-sports">
+  {
+    sports.map((entry) => (
+      <li>
+        <p class="rw-sport-name">
+          <i class={`rw-dot rw-${entry.id}`} />
+          {entry.label}
+        </p>
+        <p class="rw-sport-figure">
+          <span data-count={Math.round(entry.km)}>{n(entry.km)}</span> km
+        </p>
+        <div class="rw-meter" aria-hidden="true">
+          <span class={`rw-${entry.id}`} style={`width:${percent(entry.hours, training.hours)}`} />
+        </div>
+        <p class="rw-sport-note">
+          {n(entry.hours)} h · {n(entry.sessions)} {t.trainSessions}. {entry.note[0]!.toUpperCase() + entry.note.slice(1)}.
+        </p>
+      </li>
+    ))
+  }
+</ul>
+<p class="rw-muted rw-strength">
+  {t.strength}: {n(strength.hours)} h, {fill(t.trainStrengthNote, { sessions: strength.sessions })}.
+</p>
+
+<figure class="rw-months">
+  <figcaption>
+    <h3>{t.trainMonths}</h3>
+    <ul class="rw-legend">
+      {
+        series.map((entry) => (
+          <li>
+            <i class={`rw-dot rw-${entry.key}`} />
+            {entry.label}
+          </li>
+        ))
+      }
+    </ul>
+  </figcaption>
+  <div class="rw-months-plot">
+    <div class="rw-months-grid" aria-hidden="true">
+      {
+        ticks.map((tick) => (
+          <span style={`bottom:${percent(tick, top)}`}>
+            <i>{tick}</i>
+          </span>
+        ))
+      }
+    </div>
+    <ol class="rw-months-columns">
+      {
+        months.map((month) => (
+          <li class="rw-month" tabindex="0">
+            <span class="rw-month-area">
+              <span class="rw-month-stack" style={`height:${percent(month.total, top)}`}>
+                {month.hours.map(
+                  (hours, index) =>
+                    hours > 0 && <span class={`rw-seg rw-${series[index]!.key}`} style={`flex-grow:${hours}`} />,
+                )}
+              </span>
+              {month.ranks.length > 0 && (
+                <span class="rw-month-ranks" style={`bottom:${percent(month.total, top)}`} aria-hidden="true">
+                  {month.ranks.map((rank) => (
+                    <b class:list={{ "rw-podium": rank <= 3 }}>{rank}.</b>
+                  ))}
+                </span>
+              )}
+            </span>
+            <span class="rw-month-name">{month.name}</span>
+            <span class="rw-tip">
+              <strong>
+                {month.name}: {n(month.total, 1)} h
+              </strong>
+              {series.map((entry, index) => (
+                <span>
+                  <i class={`rw-dot rw-${entry.key}`} />
+                  {entry.label} {n(month.hours[index]!, 1)} h
+                </span>
+              ))}
+              {month.ranks.length > 0 && (
+                <span>
+                  {t.mapRank}: {month.ranks.map((rank) => `${rank}.`).join(", ")}
+                </span>
+              )}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <p class="rw-muted">{t.trainMonthsNote}</p>
+  <details class="rw-table-view">
+    <summary>{t.trainMonthsTable}</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{t.trainMonth}</th>
+          {series.map((entry) => <th scope="col">{entry.label}</th>)}
+          <th scope="col">{t.trainTotal}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          months.map((month) => (
+            <tr>
+              <th scope="row">{month.name}</th>
+              {month.hours.map((hours) => (
+                <td>{n(hours, 1)}</td>
+              ))}
+              <td>{n(month.total, 1)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<h3 class="rw-subtitle">{t.trainRecords}</h3>
+<ul class="rw-records">
+  {
+    records.map((record) => (
+      <li>
+        <p class="rw-record-value">{record.value}</p>
+        <p class="rw-record-label">{record.label}</p>
+        <p class="rw-tile-note">{record.note}</p>
+      </li>
+    ))
+  }
+</ul>
+<p class="rw-callout">
+  {
+    fill(t.trainYear, {
+      hours: growth(training.hours, training.lastYear.hours),
+      bike: growth(sport("bike").km, training.lastYear.bikeKm),
+    })
+  }
+</p>
+
+{
+  (work !== null || rewind.draft) && (
+    <div class:list={["rw-work", { "rw-pending": work === null }]}>
+      <h3 class="rw-subtitle">{t.workTitle}</h3>
+      <p>{t.workLead}</p>
+      {work !== null ? (
+        <dl class="rw-work-bars">
+          {[
+            { label: t.workTraining, hours: training.hours, key: "ink" },
+            { label: t.workJob, hours: work, key: "olive" },
+          ].map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>
+                <span class="rw-meter">
+                  <span class={`rw-${row.key}`} style={`width:${percent(row.hours, workTop)}`} />
+                </span>
+                <strong>{fill(t.workHours, { hours: n(row.hours) })}</strong>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {work !== null ? (
+        <p class="rw-callout">
+          {fill(t.workDiff, {
+            diff: n(Math.round(training.hours - work)),
+            total: n(Math.round(training.hours + work)),
+            week: n((training.hours + work) / (training.days / 7), 0),
+          })}
+        </p>
+      ) : (
+        <p class="rw-pending-note">{t.workPending}</p>
+      )}
+    </div>
+  )
+}

@@ -52,6 +52,45 @@ Die Vorlage ist `src/pages/deck/[lang].astro` mit `src/styles/deck.css`; als Web
 
 Solange in `partnership.ts` `draft: true` steht, trägt jede Seite den Stempel «Entwurf – von Leana zu bestätigen», die vorgeschlagenen Abschnitte sind gestrichelt markiert, und Website und `llms.txt` verlinken das Deck nicht. Nach Leanas Freigabe `draft: false` setzen: Die Markierungen verschwinden, und im Kontaktbereich erscheint «Partnerschafts-Deck (PDF)». Ein Test prüft, dass beide PDFs zwei Seiten haben, unter 3 MB bleiben, nichts über den Seitenrand läuft und ein Entwurf nicht verlinkt ist.
 
+## Saison-Rewind 2026
+
+Interaktiver Saisonrückblick unter `/rewind/2026/` (Deutsch) und `/en/rewind/2026/` (Englisch), dazu eine Dankeskarte als PDF. Jede Ausgabe behält ihre eigene Adresse mit Jahreszahl; `/rewind/` und `/en/rewind/` leiten auf die neuste Ausgabe weiter (`src/pages/rewind/index.astro`) und behalten dabei den Kapitel-Anker. So bleiben Links und der QR-Code auf den Dankeskarten gültig, wenn später ein Rewind 2027 dazukommt; dann dort das Ziel auf die neue Ausgabe umstellen. Aufbau: Einstieg am Ziel in Busselton («Rewind 2026», der Titel spult auf Wunsch als Datum durch die Saison zurück), dann sechs Kapitel: Zahlen, Karte, zwei Ironmans, Nizza 2021/2026, Training, 2027. Vor jedem Kapitel steht eine Schätzfrage («Schätz mal»); erst die Antwort (oder «Überspringen») öffnet das Kapitel, am Schluss steht das Resultat mit «Teilen». «Ohne Quiz lesen» und Direktlinks auf ein Kapitel (`#map`, `#ironman`, …) öffnen alles. Ohne JavaScript ist die Seite vollständig: keine Fragen, alle Kapitel offen, alle acht Rennkarten untereinander.
+
+Solange in `src/data/rewind.ts` `draft: true` steht, ist die Seite `noindex` und die Website verlinkt sie nicht; `stamp: true` blendet zusätzlich den Stempel «Entwurf – von Leana zu bestätigen» ein. Stand 13.12.2026: Leana hat die Seite pushen lassen, sie ist online ohne Stempel, aber noch nicht verlinkt und nicht indexiert. `credits: false` blendet auf ihren Wunsch die Foto-Credits unter den Bildern und auf der Karte aus; die Credits bleiben in `rewind.ts` und in der Tabelle unten festgehalten. Die Dankeskarten haben einen eigenen Schalter `cardDraft`; Leana hat sie am 13.12.2026 freigegeben, er steht auf `false`. Für den Livegang: `draft: false` setzen, einen Link auf der Startseite ergänzen (der Test «a draft is neither indexed nor linked» erwartet dann genau einen), die Seiten in `sitemap.xml.ts` und `llms.ts` aufnehmen.
+
+- `src/data/rewind.ts`: alle Fakten. Rennen mit Rang, Splits, Ort, Text, Zitat und Foto; Nizza 2021; Trainingszahlen; Arbeitsstunden; die beiden WM 2027. Summen (Rennzeit, Kilometer, Luftlinien) rechnet `totals` aus der Rennliste.
+- `src/i18n/rewind.ts`: alle Texte in beiden Sprachen; `en` ist gegen `de` typisiert.
+- `src/components/rewind/`: `Rewind.astro` (Seite), `Guess.astro` (Tippfrage), `SeasonMap.astro` (Karte und Rennkarten), `IronmanDuel.astro`, `TrainingYear.astro`, `SplitBar.astro`.
+- `src/scripts/rewind.ts`: Tippspiel, Rückspulen, Zählwerke, Kartenflug, Ironman-Uhr, Coins, Resultat. `geo.ts` (Projektion, Luftlinie, Grosskreis) und `racetime.ts` (Zeiten, Tausendertrennung) rechnen im Build.
+- `src/styles/rewind.css`: baut auf `site.css` auf. Diagramme stehen nur auf hellen Flächen; Schwimmen `#2a78d6`, Rad `#eda100`, Laufen `#008300` sind dort auf Unterscheidbarkeit bei Farbenfehlsichtigkeit geprüft, Texte tragen nie die Datenfarbe.
+- `tests/rewind.spec.js`: Tippspiel, Zahlen gegen die Rennliste, Karte mit Tastatur, Ironman-Uhr, Coins, vier Breiten mit axe, ohne JavaScript, Entwurfsstatus, Karten-PDF.
+
+Quellen, Stand 13.12.2026: Ränge, Zielzeiten und Splits aus dem [PTO-Profil](https://stats.protriathletes.org/athlete/leana-bissig); Nizza 2021 (12.09.2021, 11. Rang, 5:08:34) ebenfalls von dort. Die Wechselzeit ist die Zielzeit minus die drei Splits. «Schnellster Marathon des Feldes» in Busselton: Lauf-Split 3:04:54 vor Hollioake (3:06:13) und McShane (3:07:18) laut [PTO-Rennresultat](https://stats.protriathletes.org/race/im-western-australia/2026/results), geprüft 13.12.2026. Renndistanzen sind Normdistanzen (1,9/90/21,1 km und 3,8/180/42,2 km), keine vermessenen Strecken. «Luftlinie» ist der Grosskreis ab Winterthur. Trainingszahlen aus Leanas TrainingPeaks, 01.01.–13.12.2026, alle aufgezeichneten Einheiten inklusive Rennen und Einlaufen (804 Einheiten, 1’128 h; Vergleich 2025 über denselben Zeitraum); zum Jahresende nachführen. Arbeitsstunden (1’058,4 h) nach Leanas Angabe vom 13.12.2026. Texte und englische Zitate zu den Rennen stammen aus ihren eigenen Instagram-Captions.
+
+Die Karte (`src/data/rewind-map.json`) entsteht einmalig mit `scripts/rewind-map.mjs` aus Natural Earth (gemeinfrei, über world-atlas 2.0.2): die Welt grob, West- und Mitteleuropa detailliert, die sieben Rennländer als eigene Flächen. Web-Mercator, oben bei 82° Nord abgeschnitten, damit der Grosskreis nach Kona (bis 79,6° Nord) auf dem Blatt bleibt. Der Build führt das Skript nicht aus; die Datei ist eingecheckt.
+
+Fotos in `public/assets/rewind/2026/` (Webkopien 640 und 1200 px, Titelbild und Dankbild 900 und 1800 px) stammen aus Leanas eigenen Instagram-Posts oder von ihr direkt; der Credit ist je Bild in `rewind.ts` hinterlegt (Anzeige siehe `credits` oben). Das Titelbild hat sie am 13.12.2026 aus sechs Varianten gewählt (`inbox/rewind-2026/titel-varianten/`, Variante B, nach kurzem Umweg über F): Leana links nach dem Zieleinlauf, rechts gross «Rewind 2026» und darunter die Zielzeit; auf schmalen Bildschirmen steht der Text unten über dem Bild:
+
+| Bild | Post | Credit |
+| --- | --- | --- |
+| `hero-finish` (Titelbild), `busselton` | 12.12. und 07.12.2026 | @ironmanwesternaustralia / @ironmantri |
+| `busselton-line` (Ironman-Kapitel), `card-line` (Kartenvorderseite), `finish-crowd` (Dank) | nicht gepostet; von Leana am 13.12.2026 geliefert, Originale in `inbox/rewind-2026/` | Korupt Vision (laut Bilddaten) |
+| `elsinore` | nicht gepostet; von Leana am 13.12.2026 geliefert | Nigel Roddis / Getty Images for IRONMAN (laut Bilddaten) |
+| `thun` | 07.07.2026 | @gericallman |
+| `trumer` | 26.07.2026 | @trumertriathlon |
+| `zell` | nicht gepostet; von Leana am 13.12.2026 geliefert | Jasmin Walter / Getty Images for IRONMAN (laut Bilddaten) |
+| `nice` | 18.09.2026 | @nickgoldston |
+| `nice-2021` | 11.09.2026 | eigenes Foto von 2021 |
+| `cascais` | 15.11.2026 | @ironmanportugal |
+
+Ob die Rennfotos über Instagram hinaus auf der Website und der Karte verwendet werden dürfen, ist von Leana mit den Fotografinnen und Fotografen bzw. Veranstaltern zu klären. Das gilt besonders für die beiden Getty-Bilder (Helsingør, Zell am See). Valencia hat kein Foto.
+
+### Dankeskarte (PDF)
+
+A5 quer, Vorder- und Rückseite: `/rewind/2026/leana-bissig-danke-2026-de.pdf` und `-en.pdf` (je rund 0,8 MB), Vorlage `src/pages/rewind/2026/card/[lang].astro` mit `src/styles/rewind-card.css`, gedruckt von `scripts/deck-pdf.mjs` im Build. Vorne das strahlende Zielbild aus Busselton mit «Danke.» unten links (auf Leanas Wunsch so zugeschnitten, dass das AG1-Banner am rechten Bildrand ausserhalb liegt: Ausschnitt 12–79 % der Bildbreite; derselbe Ausschnitt im Ironman-Kapitel), hinten Karte, Dank, sechs Zahlen, die Rennliste, die beiden WM 2027 und ein QR-Code auf `https://leanabissig.ch/rewind/2026/` (`public/assets/rewind/2026/qr-rewind.svg`, erzeugt mit `npx qrcode`); das Foto der Vorderseite hat 2600 px Breite, also 300 dpi im Druck.
+
+Persönliche Karten (nur im lokalen Build auf `localhost`/`127.0.0.1`; die veröffentlichte Karte ignoriert diese Angaben, damit niemand eigenen Text auf Leanas Karte setzen kann): `?to=Name` setzt «Danke, Name.» in die Überschrift, `&part=12;Massagen|3;Rennen vor Ort` bis zu drei Zahlen unter «Dein Beitrag 2026»; `&we=1` spricht eine Gruppe an («eure Unterstützung», «Euer Beitrag»), `&message=…` ersetzt den Danktext. Die Namensliste gehört nicht in dieses öffentliche Repository. `scripts/rewind-cards.mjs <liste.json> <ordner>` druckt aus einer privaten JSON-Liste je Person zwei PDFs in einen Ordner ausserhalb von `dist/`: 210 × 148 mm für den Mailanhang und im Unterordner `druck/` 216 × 154 mm mit 3 mm Beschnitt rundum für die Druckerei (`?bleed=1`). Es meldet «CHECK LAYOUT», wenn ein langer Name oder Text aus der Karte läuft. Leana will alle Karten auf Deutsch (13.12.2026).
+
 ## Bilder
 
 | Verwendung | Webdatei | Von Leana gewählte Quelle |
