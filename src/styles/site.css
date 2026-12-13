@@ -1408,6 +1408,66 @@ footer a {
 .hero h1 > span {
   color: #839668;
 }
+/* Season rewind banner: a dark band across the name panel whose text runs past
+   like a ticker. The band is one link; the run is doubled so the loop has no seam. */
+.rewind-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 46px;
+  display: block;
+  height: 46px;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 46px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rewind-banner:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--accent);
+}
+.rewind-banner-track {
+  display: inline-flex;
+  animation: rewind-banner-run 24s linear infinite;
+}
+.rewind-banner:hover .rewind-banner-track,
+.rewind-banner:focus-visible .rewind-banner-track {
+  animation-play-state: paused;
+}
+.rewind-banner-run {
+  display: inline-flex;
+  flex: none;
+}
+.rewind-banner-run > * {
+  padding: 0 14px;
+}
+.rewind-banner-run > * + *::before {
+  content: "·";
+  margin-left: -17px;
+  margin-right: 11px;
+  color: #8ea17a;
+}
+.rewind-banner-run b,
+.rewind-banner-go {
+  color: var(--accent);
+  font-weight: 800;
+}
+@keyframes rewind-banner-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rewind-banner-track {
+    animation: none;
+  }
+}
 .hero-media {
   position: relative;
   height: 100%;
@@ -1575,6 +1635,15 @@ footer a {
   }
   .hero h1 br {
     display: none;
+  }
+  /* The ticker text is far wider than the screen: the panel must not grow with it. */
+  .hero-copy {
+    min-width: 0;
+  }
+  .rewind-banner {
+    position: static;
+    margin-top: 14px;
+    border-radius: var(--radius);
   }
   .hero h1 br::after {
     content: " ";

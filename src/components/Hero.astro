@@ -1,5 +1,6 @@
 ---
 import ArrowIcon from "./ArrowIcon.astro";
+import RewindBanner from "./RewindBanner.astro";
 import { profile } from "../data/profile";
 import { texts, type Lang } from "../i18n";
 
@@ -22,6 +23,7 @@ const contactMail = `mailto:${profile.email}?subject=${encodeURIComponent(t.mail
   <div class="hero-copy">
     <p class="eyebrow">{t.heroEyebrow}</p>
     <h1 id="hero-title">Leana<br />Bissig<span>.</span></h1>
+    <RewindBanner lang={lang} />
   </div>
   <div class="hero-media">
     <div class="hero-photos" role="group" aria-label={t.photosLabel}>

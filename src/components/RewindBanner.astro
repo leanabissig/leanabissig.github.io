@@ -1,0 +1,38 @@
+---
+// A band under Leana's name that leads to the season rewind: its text runs
+// across like a ticker. It is shown while the rewind is announced (not a draft)
+// and until `banner.until`; the daily build drops it after that date, and
+// site.ts removes it for visitors whose page was built earlier.
+import { rewind, totals, nextStops } from "../data/rewind";
+import type { Lang } from "../i18n";
+import { fill, rewindTexts } from "../i18n/rewind";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = rewindTexts[lang];
+const today = new Date().toISOString().slice(0, 10);
+const show = !rewind.draft && today <= rewind.banner.until;
+const items = t.bannerItems.map((item) =>
+  fill(item, { races: totals.races, countries: totals.countries, slots: nextStops.length }),
+);
+---
+
+{
+  show && (
+    <a class="rewind-banner" href={t.path} aria-label={t.bannerLabel} data-until={rewind.banner.until}>
+      <span class="rewind-banner-track" aria-hidden="true">
+        {[0, 1].map(() => (
+          <span class="rewind-banner-run">
+            <b>{t.label}</b>
+            {items.map((item) => (
+              <span>{item}</span>
+            ))}
+            <span class="rewind-banner-go">{t.bannerGo} →</span>
+          </span>
+        ))}
+      </span>
+    </a>
+  )
+}

@@ -11,11 +11,13 @@ import { seconds } from "../scripts/racetime";
 // standard distances, "as the crow flies" is the great circle from Winterthur.
 //
 // While `draft` is true the pages are not indexed and the website does not link
-// them; `stamp` adds the visible draft stamp. Leana had the page pushed on
-// 13.12.2026: it is online without the stamp, still unlinked and unindexed.
+// them; `stamp` adds the visible draft stamp. Since 13.12.2026 the page is
+// announced: indexed, in the sitemap, and linked from the home page by a banner.
 export const rewind = {
-  draft: true,
+  draft: false,
   stamp: false,
+  /** The banner under Leana's name on the home page; it disappears after this day. */
+  banner: { until: "2027-02-28" },
   /** Photo credits under the pictures and on the card. Leana asked for them to be
    * removed on 13.12.2026; the credits stay recorded with each photo below. */
   credits: false,

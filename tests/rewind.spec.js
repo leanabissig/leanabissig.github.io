@@ -182,6 +182,39 @@ test("/rewind/ leads to the newest edition and keeps the chapter link", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("the home page banner leads to the rewind and leaves after its last day", async ({ page }) => {
+  await page.goto("/");
+  const banner = page.getByRole("link", { name: "Rewind 2026: meine Saison zum Durchspielen" });
+  await expect(banner).toBeVisible();
+  await expect(banner).toHaveAttribute("href", "/rewind/2026/");
+  // The band sits in the name panel, under the name, and its text moves.
+  const name = await page.locator(".hero h1").boundingBox();
+  const band = await banner.boundingBox();
+  expect(band.y).toBeGreaterThan(name.y + name.height - 1);
+  const position = () => page.locator(".rewind-banner-track").evaluate((track) => track.getBoundingClientRect().x);
+  const before = await position();
+  await expect.poll(position).not.toBe(before);
+  await banner.click();
+  await expect(page).toHaveURL(/\/rewind\/2026\/$/);
+
+  // English page, English address; with reduced motion the text stands still.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/");
+  await expect(page.getByRole("link", { name: "Rewind 2026: my season to play through" })).toHaveAttribute(
+    "href",
+    "/en/rewind/2026/",
+  );
+  const still = await position();
+  await page.waitForTimeout(300);
+  expect(await position()).toBe(still);
+
+  // From 1 March 2027 the banner is gone, even from a page built before.
+  await page.clock.install({ time: new Date("2027-03-01T09:00:00") });
+  await page.goto("/");
+  await expect(page.locator(".rewind-banner")).toHaveCount(0);
+  await expect(page.locator(".hero h1")).toBeVisible();
+});
+
 test("thank-you card: both PDFs are built and nothing runs off a side", async ({ page, request }) => {
   for (const lang of ["de", "en"]) {
     const pdf = await request.get(`/rewind/2026/leana-bissig-danke-2026-${lang}.pdf`);

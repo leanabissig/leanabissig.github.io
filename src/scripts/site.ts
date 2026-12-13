@@ -56,6 +56,14 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateSeason();
 });
 
+// The rewind banner leaves after its last day, also on a page built before it.
+const banner = document.querySelector<HTMLElement>(".rewind-banner");
+if (banner) {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (today > banner.dataset.until!) banner.remove();
+}
+
 // Tabs: one panel at a time, kept in ?tab= so links and history work.
 const tabs = [...document.querySelectorAll<HTMLAnchorElement>("[data-tab]")];
 const panels = [...document.querySelectorAll<HTMLElement>(".panel")];
