@@ -77,6 +77,14 @@ Der Kona-Coin kam am 13.12.2026 dazu, fotografiert als HEIC im Schatten und desh
 
 Mit vier Stück stehen Coins und Patch ab 901 px neben der Überschrift, darunter in einer Reihe unter ihr und bis 480 px als zwei mal zwei, weil vier nebeneinander bei 320 px zu schmal für «Chattanooga 2027» wären. Im Deck stehen sie ebenfalls zwei mal zwei: Vier Coins nebeneinander sind breiter als die 66 mm breite Spalte. Ein fünfter Eintrag braucht deshalb wieder einen Blick auf beide Layouts.
 
+## Easter Eggs
+
+Drei kleine Überraschungen, eingebaut am 13.12.2026. Alle drei kommen ohne zusätzliche Dateien aus und ändern nichts, solange niemand sie auslöst.
+
+- **404 als «DNF»**: `src/pages/404.astro` zeigt statt «404.» gross «DNF.» mit der Zeile «Did Not Find.», angelehnt an «Did Not Finish» in Ranglisten. «404 · Seite nicht gefunden» steht weiterhin darüber, der Knopf heisst «Zurück auf die Strecke / Back on course».
+- **Alle Coins gedreht**: Liegen Patch und alle Coins gleichzeitig auf der Rückseite, wechselt der Hinweis «Zum Drehen antippen» zu «Aloha. Wir sehen uns in Kona.» (`coinsAllFlipped`), und 18 Plumeria-Blüten fallen rund vier Sekunden lang über den Block. Die Blüte ist ein kleines SVG in `site.css`; der Regen liegt über den Coins, nimmt keine Klicks entgegen und verbreitert die Seite nicht. Wird ein Coin zurückgedreht, steht wieder der Hinweis. Bei «Bewegung reduzieren» erscheint nur der Text.
+- **Renntag-Modus**: Solange ein Rennen der Saisonliste «Heute» ist (Renntag in der Zeitzone des Rennorts), setzt `site.ts` die Klasse `is-race-day` auf `<html>`. Neben dem Logo steht dann statt «SWIM. BIKE. RUN.» den ganzen Tag «HEUTE RENNTAG.» bzw. «RACE DAY TODAY.» (`raceDayLabel`), der Punkt im Logo «lb.» ist rot und schlägt kurz nach dem Laden dreimal (Swim, Bike, Run; unter fünf Sekunden, bei «Bewegung reduzieren» gar nicht), und im Footer steht statt «See you outside.» der Text `raceDay`, zum Beispiel «Heute ist Renntag: Ironman-WM · Kona. Daumen drücken!». Am Folgetag ist alles ohne Neuladen wieder normal. Der Modus läuft nur im Browser; ohne JavaScript bleibt die Seite wie an jedem anderen Tag. Zum Ausprobieren ein Datum in `src/data/season.ts` vorübergehend auf heute setzen.
+
 ## Logos
 
 Sechs lokal gespeicherte Logos in `public/assets/onepager/logos/`: Hotel Jakob, Sensolar, Canyon, Pure Encapsulations, Swiss Triathlon und TG Hütten. Schriftzüge und Proportionen bleiben erhalten. Ein gemeinsamer SVG-Tonwertfilter vereinheitlicht den Grauton. Das illustrierte Hotel-Emblem verwendet eine separate SVG-Variante mit drei Grautönen; Pure eine lineare Tonwertanpassung, die die feine weisse Schrift erhält. Bei Hover und Tastaturfokus erscheint das unveränderte farbige Logo. Team, persönliche Partner, Team-Partner sowie Verband/Verein werden passend zu ihrer Beziehung getrennt beschriftet.

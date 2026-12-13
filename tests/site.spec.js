@@ -335,6 +335,39 @@ test("qualification coins flip between front and back on tap and keyboard", asyn
   await expect(patch.locator(".coin-edge")).toHaveCount(0);
 });
 
+test("all coins on their backs say aloha and shower blossoms until one turns back", async ({
+  page,
+}) => {
+  await page.goto("/en/?tab=highlights");
+  const coins = page.locator(".coin");
+  const hint = page.locator(".coins-hint");
+  for (let index = 0; index < 3; index += 1) await coins.nth(index).click();
+  await expect(hint).toHaveText("Tap a coin to flip it");
+  await expect(page.locator(".blossoms")).toHaveCount(0);
+  await coins.nth(3).click();
+  await expect(hint).toHaveText("Aloha. See you in Kona.");
+  await expect(page.locator(".blossom")).toHaveCount(18);
+  // The shower lies over the coins without taking taps or widening the page.
+  await expect(page.locator(".blossoms")).toHaveAttribute("aria-hidden", "true");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await coins.nth(0).click();
+  await expect(coins.nth(0)).toHaveAttribute("aria-pressed", "false");
+  await expect(hint).toHaveText("Tap a coin to flip it");
+  // The blossoms clear away by themselves.
+  await expect(page.locator(".blossoms")).toHaveCount(0, { timeout: 8000 });
+
+  // With reduced motion the greeting appears without blossoms.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?tab=highlights&lang=de");
+  for (let index = 0; index < 4; index += 1) await coins.nth(index).press("Enter");
+  await expect(hint).toHaveText("Aloha. Wir sehen uns in Kona.");
+  await expect(page.locator(".blossoms")).toHaveCount(0);
+});
+
 test("llms.txt and llms-full.txt carry the page's races, results and bios", async ({
   page,
 }) => {
@@ -441,7 +474,11 @@ test("legacy section links redirect; blog and gallery are removed", async ({
   for (const route of ["/posts/", "/gallery/", "/_posts/", "/_pages/"])
     expect((await request.get(route)).status()).toBe(404);
   await page.goto("/404.html");
-  await expect(page.getByRole("link", { name: /Back home/ })).toHaveAttribute(
+  // The error page reads like a race result: DNF, "Did Not Find".
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("DNF.");
+  await expect(page.locator(".error-lead")).toHaveText("Did Not Find.");
+  await expect(page.locator(".eyebrow")).toContainText("404");
+  await expect(page.getByRole("link", { name: /Back on course/ })).toHaveAttribute(
     "href",
     "/",
   );
@@ -470,6 +507,10 @@ test("season dates check off only after the local race day and never invent resu
     "2026-04-19",
   ];
   expect(await seasonDates()).toEqual(pastOrder);
+  // An ordinary day: no race-day mode.
+  await expect(page.locator("html")).not.toHaveClass(/is-race-day/);
+  await expect(page.locator(".masthead-label")).toHaveText("SWIM. BIKE. RUN.");
+  await expect(page.locator(".footer-signoff")).toHaveText("See you outside.");
   // Races with a recorded result show the rank rather than a date status.
   const australia = page.locator('.season-race[data-date="2026-12-06"]');
   await expect(australia).toHaveClass(/is-past/);
@@ -496,12 +537,28 @@ test("season dates check off only after the local race day and never invent resu
   await expect(chattanooga).toHaveClass(/is-today/);
   await expect(chattanooga).not.toHaveClass(/is-past/);
   await expect(chattanooga.locator(".race-state")).toHaveText("Heute");
+  // Race day: the tagline says so, the wordmark's dot beats and the footer names the race.
+  await expect(page.locator("html")).toHaveClass(/is-race-day/);
+  await expect(page.locator(".masthead-label")).toHaveText("HEUTE RENNTAG.");
+  await expect(page.locator(".footer-signoff")).toHaveText(
+    "Heute ist Renntag: Ironman 70.3 WM · Chattanooga. Daumen drücken!",
+  );
+  expect(
+    await page
+      .locator(".wordmark span")
+      .evaluate((dot) => getComputedStyle(dot).animationName),
+  ).toBe("race-day-beat");
   await page.clock.setSystemTime(new Date("2027-08-29T03:59:30Z"));
   await page.reload();
   await expect(chattanooga).not.toHaveClass(/is-past/);
+  await expect(page.locator("html")).toHaveClass(/is-race-day/);
   await page.clock.runFor(61000);
   await expect(chattanooga).toHaveClass(/is-past/);
   await expect(chattanooga.locator(".race-state")).toHaveText("Vergangen");
+  // The day after, the page is back to normal without a reload.
+  await expect(page.locator("html")).not.toHaveClass(/is-race-day/);
+  await expect(page.locator(".masthead-label")).toHaveText("SWIM. BIKE. RUN.");
+  await expect(page.locator(".footer-signoff")).toHaveText("See you outside.");
   // Once Chattanooga is done, Kona leads as the next race.
   expect(await seasonDates()).toEqual([
     "2027-10-09",
@@ -522,6 +579,37 @@ test("season dates check off only after the local race day and never invent resu
   await expect(cascais.locator(".race-state")).toHaveText("3rd place");
   // Ranks past 20 keep a correct suffix: 23rd, not 23th.
   await expect(nice.locator(".race-state")).toHaveText("23rd place");
+});
+
+test("race day in the race's own time zone, in English and without motion", async ({
+  page,
+}) => {
+  // Kona's race day, 9 October in Hawaii, is already 10 October in Switzerland.
+  await page.clock.install({ time: new Date("2027-10-10T02:00:00Z") });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/?tab=highlights");
+  await expect(page.locator("html")).toHaveClass(/is-race-day/);
+  await expect(page.locator(".masthead-label")).toHaveText("RACE DAY TODAY.");
+  await expect(page.locator(".footer-signoff")).toHaveText(
+    "Race day today: Ironman World Championship · Kona. Fingers crossed!",
+  );
+  // Without motion the dot still shows the day in red.
+  expect(
+    await page.locator(".wordmark span").evaluate((dot) => getComputedStyle(dot).color),
+  ).toBe("rgb(217, 85, 63)");
+  // On the narrowest phones the dot stays beside "lb" and nothing overflows.
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect((await page.locator(".wordmark").boundingBox()).height).toBeLessThan(40);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  expect(
+    await page
+      .locator(".wordmark span")
+      .evaluate((dot) => getComputedStyle(dot).animationName),
+  ).toBe("none");
 });
 
 test("touch swipes change photos while vertical gestures scroll the page", async ({

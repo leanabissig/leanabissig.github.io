@@ -109,9 +109,25 @@ h3 {
   font-size: 38px;
   line-height: 1;
   text-decoration: none;
+  /* Keeps the dot on the line when it becomes a block to beat on race day. */
+  white-space: nowrap;
 }
 .wordmark span {
   color: #7c9257;
+}
+/* Race day (site.ts sets .is-race-day while a season race is "today"): the dot
+   is signal red all day and, once the page has settled, beats three times, for
+   swim, bike and run, then rests. */
+.is-race-day .wordmark span {
+  display: inline-block;
+  color: #d9553f;
+  transform-origin: 50% 85%;
+  animation: race-day-beat 1.5s ease-in-out 0.8s 3;
+}
+@keyframes race-day-beat {
+  40% {
+    transform: scale(1.6);
+  }
 }
 .masthead-label {
   font-size: 0.8125rem;
@@ -501,6 +517,7 @@ h3 {
 }
 .coins {
   --coin-size: 132px;
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -646,6 +663,37 @@ h3 {
   .coin-row {
     gap: clamp(16px, 3vw, 28px);
     margin-top: 16px;
+  }
+}
+/* Easter egg: with every coin and the patch on its back, site.ts adds a shower of
+   plumeria blossoms for Kona. It lies over the block and never takes a tap. */
+.blossoms {
+  position: absolute;
+  inset: -30px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blossom {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f4b6c2' stroke='%23e58fa3' stroke-width='.5'%3E%3Cellipse cx='12' cy='6.6' rx='3.7' ry='5.6' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.6' rx='3.7' ry='5.6' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.6' rx='3.7' ry='5.6' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.6' rx='3.7' ry='5.6' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.6' rx='3.7' ry='5.6' transform='rotate(288 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23f6d365'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  animation: blossom-fall 3s ease-in both;
+}
+@keyframes blossom-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), var(--fall)) rotate(var(--spin));
   }
 }
 .goal {
@@ -839,6 +887,12 @@ footer a {
 }
 .error-page p {
   margin: 20px 0;
+}
+.error-page .error-lead {
+  margin-top: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
 }
 .error-page a {
   display: inline-flex;
@@ -1123,6 +1177,12 @@ footer a {
   *::before,
   *::after {
     transition: none !important;
+  }
+  .blossoms {
+    display: none;
+  }
+  .is-race-day .wordmark span {
+    animation: none;
   }
 }
 @media print {

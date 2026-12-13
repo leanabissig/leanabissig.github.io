@@ -45,12 +45,18 @@ export const de = {
   placeLabel: "Rang",
   coinsEyebrow: "Meine Weltmeisterschaften",
   coinsHint: "Zum Drehen antippen",
+  // Easter egg: shown once every coin and the patch lie on their backs.
+  coinsAllFlipped: "Aloha. Wir sehen uns in Kona.",
   seasonEyebrow: "Der Blick nach vorne",
   seasonHeading: "Meine Saison 2026/27.",
   seasonLegend: "✓ Vergangene Termine",
   seasonPlanned: "Geplant",
   seasonToday: "Heute",
   seasonPast: "Vergangen",
+  // Race day: the tagline beside the wordmark, and the footer line, where {race}
+  // is the race's name from the season list.
+  raceDayLabel: "HEUTE RENNTAG.",
+  raceDay: "Heute ist Renntag: {race}. Daumen drücken!",
   goalEyebrow: "Der Blick nach vorne · 2027",
   goalHeading: "Das Ziel: Kona.",
   goalText:

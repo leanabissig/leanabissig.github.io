@@ -13,7 +13,7 @@ const t = texts[lang];
 <div class="coins">
   <div>
     <p class="eyebrow">{t.coinsEyebrow}</p>
-    <p class="coins-hint" hidden>{t.coinsHint}</p>
+    <p class="coins-hint" aria-live="polite" data-all-flipped={t.coinsAllFlipped} hidden>{t.coinsHint}</p>
   </div>
   <div class="coin-row">
     {

@@ -79,7 +79,7 @@ const tabs = [
     <footer>
       <span>© <span id="year">{new Date().getFullYear()}</span> {profile.name}</span><a
         href={`mailto:${profile.email}?subject=${encodeURIComponent(t.mailSubjectContact)}`}>{profile.email}</a
-      ><span class="footer-signoff">See you outside.</span>
+      ><span class="footer-signoff" data-race-day={t.raceDay}>See you outside.</span>
     </footer>
   </div>
 </Base>

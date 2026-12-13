@@ -9,6 +9,13 @@ const $ = <T extends Element>(selector: string) => document.querySelector<T>(sel
 // Season: check races off after their local race day and keep the next ones on top.
 const seasonList = $<HTMLOListElement>(".season-list");
 const seasonRaces = [...seasonList.querySelectorAll<HTMLLIElement>(".season-race")];
+const tagline = $<HTMLElement>(".masthead-label");
+const taglineText = tagline.textContent!;
+const signoff = $<HTMLElement>(".footer-signoff");
+const signoffText = signoff.textContent!;
+const setText = (element: HTMLElement, text: string) => {
+  if (element.textContent !== text) element.textContent = text;
+};
 function updateSeason(now = new Date()) {
   const labels = seasonList.dataset;
   seasonRaces.forEach((race) => {
@@ -30,6 +37,17 @@ function updateSeason(now = new Date()) {
   ordered.forEach((race, index) => {
     if (seasonList.children[index] !== race) seasonList.insertBefore(race, seasonList.children[index]!);
   });
+  // Race day: the tagline beside the wordmark says so, the wordmark's dot turns
+  // red and beats (site.css), and the footer cheers Leana on.
+  const today = seasonRaces.find((race) => race.classList.contains("is-today"));
+  document.documentElement.classList.toggle("is-race-day", Boolean(today));
+  setText(tagline, today ? tagline.dataset.raceDay! : taglineText);
+  setText(
+    signoff,
+    today
+      ? signoff.dataset.raceDay!.replace("{race}", today.querySelector(".race-name")!.textContent!.trim())
+      : signoffText,
+  );
 }
 updateSeason();
 setInterval(updateSeason, 60000);
@@ -161,7 +179,47 @@ $("#next-photo").addEventListener("click", () => changePhoto(1));
 $<HTMLElement>(".photo-controls").hidden = false;
 
 // Each tap spins a coin or the patch one and a half turns, so it lands on its other face.
-document.querySelectorAll<HTMLButtonElement>(".coin").forEach((coin) => {
+const coins = [...document.querySelectorAll<HTMLButtonElement>(".coin")];
+const coinsHint = $<HTMLElement>(".coins-hint");
+const coinsHintText = coinsHint.textContent!;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let aloha = 0;
+// Easter egg: once all of them lie on their backs, the hint says aloha and
+// plumeria blossoms fall across the coins. Turning one back restores the hint.
+function checkAllFlipped() {
+  clearTimeout(aloha);
+  if (!coins.every((coin) => coin.getAttribute("aria-pressed") === "true")) {
+    coinsHint.textContent = coinsHintText;
+    return;
+  }
+  // Wait until the last coin has nearly landed.
+  aloha = window.setTimeout(
+    () => {
+      coinsHint.textContent = coinsHint.dataset.allFlipped!;
+      if (reducedMotion.matches) return;
+      const box = $<HTMLElement>(".coins");
+      const shower = document.createElement("div");
+      shower.className = "blossoms";
+      shower.setAttribute("aria-hidden", "true");
+      shower.style.setProperty("--fall", `${box.offsetHeight + 60}px`);
+      for (let count = 0; count < 18; count += 1) {
+        const blossom = document.createElement("span");
+        blossom.className = "blossom";
+        blossom.style.left = `${Math.random() * 96}%`;
+        blossom.style.setProperty("--size", `${14 + Math.random() * 10}px`);
+        blossom.style.setProperty("--drift", `${Math.random() * 80 - 40}px`);
+        blossom.style.setProperty("--spin", `${Math.random() * 540 - 270}deg`);
+        blossom.style.animationDelay = `${Math.random() * 0.9}s`;
+        blossom.style.animationDuration = `${2.4 + Math.random() * 1.2}s`;
+        shower.append(blossom);
+      }
+      box.append(shower);
+      setTimeout(() => shower.remove(), 5000);
+    },
+    reducedMotion.matches ? 0 : 900,
+  );
+}
+coins.forEach((coin) => {
   // Thin metal discs stacked between the faces show a coin's edge mid-spin;
   // the woven patch is too thin for one.
   // Only parallel layers: a plane across the faces makes Chrome split them.
@@ -178,9 +236,10 @@ document.querySelectorAll<HTMLButtonElement>(".coin").forEach((coin) => {
     turns += 1;
     coin.style.setProperty("--coin-turn", `${turns * 540}deg`);
     coin.setAttribute("aria-pressed", String(turns % 2 === 1));
+    checkAllFlipped();
   });
 });
-$<HTMLElement>(".coins-hint").hidden = false;
+coinsHint.hidden = false;
 
 // Clipboard needs a secure context; without it the bio stays selectable text.
 const copyBio = $<HTMLButtonElement>(".copy-bio");
